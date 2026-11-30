@@ -156,12 +156,12 @@
 .qp-year-label { display: block; margin: 0 0 var(--gap); font: 400 16px/28px var(--font-display); font-feature-settings: "tnum" 1; color: var(--mono11); }
 
 /* ---------- Disclosure: an accordion (FAQ) ----------
-   Full-width rows between mono5 hairlines. The question is medium weight in fg, with a
+   Full-width rows with no rules between them: spacing alone separates the questions.
+   The question is medium weight in fg, with a
    typed + at the right that becomes a typed − when open (characters, not icons, and
    hidden from screen readers, which announce expanded and collapsed themselves). The
    whole row is the control. Closed by default. Nothing animates. */
-.qp-disclosures { margin: 0; border-bottom: 1px solid var(--mono5); }
-.qp-disclosure { border-top: 1px solid var(--mono5); }
+.qp-disclosures { margin: 0; }
 .qp-disclosure > summary {
   display: flex; justify-content: space-between; align-items: baseline; gap: var(--gap-2x);
   padding: 12px 0; list-style: none; cursor: pointer;
@@ -185,15 +185,35 @@
 .qp-notice { margin: 0; font: 500 16px/28px var(--font-sans); color: var(--fg); }
 
 /* ---------- Signup: one line, one field, one button ----------
-   On success the row gives way to a confirmation addressed to the person, which types
-   itself out once (the consumer's script does the typing; see Signup README). */
-.qp-signup { display: flex; flex-direction: column; gap: var(--gap-2x); margin: 0; }
+   The field is 38px: the key's 36px face plus its 2px edge, so field and key share a top
+   and a bottom. On success the row gives way to "You're in." and a burst of typed
+   confetti leaves the key (the consumer's script places it; see Signup README). */
+.qp-signup { position: relative; display: flex; flex-direction: column; gap: var(--gap-2x); margin: 0; }
 .qp-signup > label { color: var(--text-color); }
 .qp-signup-row { display: flex; align-items: flex-start; gap: var(--gap); max-width: 420px; }
-.qp-signup .qp-input { height: 36px; padding: 0 12px; }
+.qp-signup .qp-input { height: 38px; padding: 0 12px; }
 .qp-signup .qp-button { flex: none; }
 .qp-signup-done { display: flex; align-items: center; min-height: 38px; margin: 0; font: 500 16px/28px var(--font-sans); color: var(--fg); }
 .qp-signup-aside { margin: calc(-1 * var(--gap)) 0 0; font: 400 14px/20px var(--font-sans); color: var(--mono11); }
+/* Typed confetti: + and × characters (never icons) burst from the key's centre, arc out
+   and fall away in 800ms, once. .qp-confetti sits at the key's centre; each piece gets
+   --x and --y (where it peaks), --r (spin) and --d (delay). Link blue, fg and mono11 only.
+   Hidden from screen readers; gone under reduced motion. */
+.qp-confetti { position: absolute; width: 0; height: 0; pointer-events: none; z-index: 1; }
+.qp-confetti > span {
+  position: absolute; left: 0; top: 0; translate: -50% -50%;
+  font: 500 16px/1 var(--font-display); color: var(--mono11);
+  animation: qp-confetti 800ms cubic-bezier(.2, .7, .3, 1) var(--d, 0ms) both;
+}
+.qp-confetti > .qp-confetti-link { color: var(--link); }
+.qp-confetti > .qp-confetti-fg { color: var(--fg); }
+@keyframes qp-confetti {
+  0% { transform: translate(0, 0) rotate(0deg) scale(.4); opacity: 0; }
+  12% { opacity: 1; }
+  55% { transform: translate(var(--x), var(--y)) rotate(var(--r)) scale(1); opacity: 1; }
+  100% { transform: translate(calc(var(--x) * 1.25), calc(var(--y) + 48px)) rotate(calc(var(--r) * 2)) scale(.9); opacity: 0; }
+}
+@media (prefers-reduced-motion: reduce) { .qp-confetti { display: none; } }
 
 /* ---------- Sidenote ---------- */
 .qp-sidenote { font: 400 14px/22px var(--font-sans); color: var(--mono9); margin-top: 3px; }

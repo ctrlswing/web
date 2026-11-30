@@ -78,10 +78,6 @@ export default async function Work({ searchParams }: Props) {
           {notice && <Notice>{notice}</Notice>}
           <form className="qp-action" action="/api/checkout" method="post">
             <button className="qp-button" type="submit">Book and pay $350</button>
-            <p className="qp-action-note">
-              Full refund anytime up to 24 hours before our scheduled call. Non-refundable within 24 hours of the call or once
-              completed.
-            </p>
           </form>
         </div>
 

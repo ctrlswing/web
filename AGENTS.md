@@ -28,7 +28,7 @@ npm test         # Playwright smoke tests (first time on a machine: npx playwrig
 | `app/work/thanks/page.tsx` | After payment (Stripe `success_url`). Not indexed. |
 | `app/privacy/page.tsx`, `app/terms/page.tsx` | Legal pages. Update the `updated` date in `DocHeader` whenever the text changes. |
 | `app/posts/[slug]/page.tsx` | Post template: title, date, body. |
-| `components/` | `Page` (page shell), `Nav`, `Footer`, `EdgeBlur`, `Notice`, `DocHeader`, `Media` (`Figure`, `Video`, `Audio`), `SubscribeForm` (Signup, with the typed confirmation). |
+| `components/` | `Page` (page shell), `Nav`, `Footer`, `EdgeBlur`, `Notice`, `DocHeader`, `Media` (`Figure`, `Video`, `Audio`), `SubscribeForm` (Signup, with typed confetti on success). |
 | `app/api/subscribe/route.ts` | Newsletter signup through Kit (`KIT_*` env). No double opt-in. |
 | `app/api/checkout/route.ts`, `app/api/webhooks/stripe/route.ts` | Stripe Checkout for the Working Session and its webhook (`STRIPE_*` env). |
 | `lib/share-image.tsx`, `lib/og-art/`, `lib/og-fonts/` | Share images (design system ShareImage): a painting with the title centered, re-encoded to JPEG (quality 82, via `sharp`) so each stays under 300KB. `app/opengraph-image.tsx` (home), `app/work/…`, `app/posts/[slug]/…`. Paintings come from the design system's Share art group. |
@@ -58,8 +58,8 @@ Quiet Page lives at https://claude.ai/artifact/5SGeJLLipFSNRDT4S1zVEE (Jackson's
 - **Footer** is Privacy and Terms only, no rule above it.
 - **Edge blur** must end above the first line of content at every width, so nothing is blurred on load. Don't change its height, `page-top` or `nav-bar-height` without checking this.
 - **Status in words.** After an action (checkout canceled, signup failed) show a `Notice` above the thing it's about; never color or icons.
-- **Signup** confirms with "You’re in, Name.", typed out once. It's the system's one moment of play; don't add others.
-- **FAQ** uses `<details class="qp-disclosure">` inside `.qp-disclosures`: accordion rows between hairlines, a typed + / −, closed by default. Questions are never link-colored.
+- **Signup** confirms with "You’re in." (never guess a name from the email) while a burst of typed confetti (+ and ×) leaves the Subscribe key once. It's the system's one moment of play; don't add others. The field is 38px so it shares a top and bottom with the key and its edge.
+- **FAQ** uses `<details class="qp-disclosure">` inside `.qp-disclosures`: accordion rows with no rules between them (spacing alone separates the questions), a typed + / −, closed by default. Questions are never link-colored.
 - **Buttons are keys** (`qp-button`): gray, with a 2px edge that lifts on hover and presses flat. Never colored.
 - **Share images** are the painting plus the title only, and the title must pass 3:1 over the brightest part of the painting behind it.
 - **Retired, don't bring back:** Signal (hashed colors, plates, readouts), arrow icons, the footer motto/year/plate, the italic back link.

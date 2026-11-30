@@ -194,7 +194,6 @@
 .qp-signup .qp-input { height: 38px; padding: 0 12px; }
 .qp-signup .qp-button { flex: none; }
 .qp-signup-done { display: flex; align-items: center; min-height: 38px; margin: 0; font: 500 16px/28px var(--font-sans); color: var(--fg); }
-.qp-signup-aside { margin: calc(-1 * var(--gap)) 0 0; font: 400 14px/20px var(--font-sans); color: var(--mono11); }
 /* Typed confetti: + and × characters (never icons) burst from the key's centre, arc out
    and fall away in 800ms, once. .qp-confetti sits at the key's centre; each piece gets
    --x and --y (where it peaks), --r (spin) and --d (delay). Link blue, fg and mono11 only.

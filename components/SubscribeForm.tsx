@@ -84,12 +84,9 @@ export function SubscribeForm({ line, status }: { line: string; status?: string 
     <form ref={formRef} className="qp-signup" action="/api/subscribe" method="post" onSubmit={onSubmit}>
       <label htmlFor="cs-email">{line}</label>
       {state === "done" ? (
-        <>
-          <p className="qp-signup-done" role="status">
-            You’re in.
-          </p>
-          <p className="qp-signup-aside">Every email has a one-click unsubscribe.</p>
-        </>
+        <p className="qp-signup-done" role="status">
+          You’re in.
+        </p>
       ) : (
         <>
           <div className="qp-signup-row">

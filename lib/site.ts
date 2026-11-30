@@ -7,7 +7,7 @@ export const site = {
   description: "I build websites, software, and apps with AI.",
   // Cal.com link for booking a Working Session after checkout. Leave empty until it exists:
   // /work/thanks then asks people to reply with two times instead.
-  bookingUrl: "",
+  bookingUrl: "https://cal.com/ctrlswing/working-session",
 };
 
 export type Link = { label: string; href: string };

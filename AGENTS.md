@@ -84,9 +84,13 @@ Quiet Page lives at https://claude.ai/artifact/5SGeJLLipFSNRDT4S1zVEE (Jackson's
 5. `grep -rn "—" app components lib` finds nothing.
 6. Leave the repo clean: no screenshots, scratch files, logs or build output in it. `node_modules`, `.next`, `test-results` and `playwright-report` stay ignored.
 
-## Open before launch
+## Hosting
+
+- Vercel project `ctrlswing-web` (team ctrlswings-projects) deploys every push to `main` of github.com/ctrlswing/web. ctrlswing.com serves it; www redirects to the apex.
+- Runtime variables live in Vercel (names in `.env.example`). The Stripe key is restricted to Checkout Sessions: Write. The Stripe webhook sends `checkout.session.completed` to `/api/webhooks/stripe`. The Kit form auto-confirms, so there is no double opt-in.
+- After paying, buyers land on `/work/thanks`, which links to the hidden Cal.com event in `bookingUrl` (`lib/site.ts`).
+
+## Still open
 
 - Replace the sample posts in `lib/posts.tsx`.
-- Create the Cal.com booking link and set `bookingUrl` in `lib/site.ts` (or point `STRIPE_SUCCESS_URL` straight at it).
-- Set the Kit and Stripe variables from `.env.example` in Vercel, and point a Stripe webhook at `/api/webhooks/stripe` (`checkout.session.completed`).
-- Have the Privacy and Terms text reviewed before launch.
+- Have the Privacy and Terms text reviewed.

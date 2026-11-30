@@ -1,6 +1,7 @@
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { ImageResponse } from "next/og";
+import sharp from "sharp";
 
 // Quiet Page ShareImage: a painting fills the 1200 × 630 frame, darkened by the scrim
 // where the title sits, with the title centered in on-image white (Inter 500, 76/82).
@@ -8,7 +9,7 @@ import { ImageResponse } from "next/og";
 // design system's Share art group); Inter is the site's woff2 decompressed to TTF.
 
 export const shareSize = { width: 1200, height: 630 };
-export const shareContentType = "image/png";
+export const shareContentType = "image/jpeg";
 export type ShareArt = "home" | "posts" | "work";
 
 async function token(name: string) {
@@ -51,7 +52,7 @@ export async function shareImage({ title, art }: { title: string; art: ShareArt 
     token("scrim"),
   ]);
   const src = `data:image/jpeg;base64,${painting.toString("base64")}`;
-  return new ImageResponse(
+  const rendered = new ImageResponse(
     (
       <div style={{ width: "100%", height: "100%", display: "flex", alignItems: "center", justifyContent: "center", position: "relative" }}>
         {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -90,4 +91,12 @@ export async function shareImage({ title, art }: { title: string; art: ShareArt 
     ),
     { ...shareSize, fonts: [{ name: "Inter", data: inter, weight: 500, style: "normal" }] },
   );
+  // ImageResponse only emits PNG, which is about 1.6MB for a painting. Re-encode as JPEG
+  // (quality 82) so every share image stays well under 300KB at the same 1200 × 630.
+  const png = Buffer.from(await rendered.arrayBuffer());
+  const jpeg = await sharp(png).jpeg({ quality: 82, mozjpeg: true }).toBuffer();
+  const headers = new Headers(rendered.headers);
+  headers.set("content-type", shareContentType);
+  headers.set("content-length", String(jpeg.length));
+  return new Response(new Uint8Array(jpeg), { headers });
 }

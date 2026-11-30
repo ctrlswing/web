@@ -13,6 +13,7 @@ npm install
 npm run dev      # http://localhost:3000
 npm run build    # must pass before you finish
 npm start
+npm test         # Playwright smoke tests (first time on a machine: npx playwright install chromium)
 ```
 
 ## Where things live
@@ -30,7 +31,7 @@ npm start
 | `components/` | `Page` (page shell), `Nav`, `Footer`, `EdgeBlur`, `Notice`, `DocHeader`, `Media` (`Figure`, `Video`, `Audio`), `SubscribeForm` (Signup, with the typed confirmation). |
 | `app/api/subscribe/route.ts` | Newsletter signup through Kit (`KIT_*` env). No double opt-in. |
 | `app/api/checkout/route.ts`, `app/api/webhooks/stripe/route.ts` | Stripe Checkout for the Working Session and its webhook (`STRIPE_*` env). |
-| `lib/share-image.tsx`, `lib/og-art/`, `lib/og-fonts/` | Share images (design system ShareImage): a painting with the title centered. `app/opengraph-image.tsx` (home), `app/work/…`, `app/posts/[slug]/…`. Paintings come from the design system's Share art group. |
+| `lib/share-image.tsx`, `lib/og-art/`, `lib/og-fonts/` | Share images (design system ShareImage): a painting with the title centered, re-encoded to JPEG (quality 82, via `sharp`) so each stays under 300KB. `app/opengraph-image.tsx` (home), `app/work/…`, `app/posts/[slug]/…`. Paintings come from the design system's Share art group. |
 | `app/sitemap.ts`, `app/robots.ts`, `app/rss.xml`, `app/llms.txt` | Feeds and crawler files. Add new public pages to the sitemap. |
 | `.env.example` | Every environment variable the site reads (Kit, Stripe, site URL). Real values live in `.env.local` and in Vercel, never in git. |
 | `app/styles/tokens.css` | **Generated** from the design system's `tokens.json`. Never edit by hand. |
@@ -77,10 +78,11 @@ Quiet Page lives at https://claude.ai/artifact/5SGeJLLipFSNRDT4S1zVEE (Jackson's
 ## Before you finish
 
 1. `npm run build` passes.
-2. Check home, About and a post in light and dark, at desktop width and at 390px.
-3. Nothing is blurred by the edge blur when a page first loads.
-4. `grep -rn "—" app components lib` finds nothing.
-5. Leave the repo clean: no screenshots, scratch files, logs or build output in it. `node_modules` and `.next` stay ignored.
+2. `npm test` passes (Playwright smoke tests: builds, starts on port 3210, needs no env keys). On a new machine run `npx playwright install chromium` once first.
+3. Check home, About and a post in light and dark, at desktop width and at 390px.
+4. Nothing is blurred by the edge blur when a page first loads.
+5. `grep -rn "—" app components lib` finds nothing.
+6. Leave the repo clean: no screenshots, scratch files, logs or build output in it. `node_modules`, `.next`, `test-results` and `playwright-report` stay ignored.
 
 ## Open before launch
 

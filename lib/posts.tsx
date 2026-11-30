@@ -44,7 +44,7 @@ export const posts: Post[] = [
           <li>The fields that change, old value next to new.</li>
           <li>Anything it refused to do, and why.</li>
         </ol>
-        <pre className="qp-codeblock">
+        <pre className="qp-codeblock" tabIndex={0} role="region" aria-label="Code example">
           <span className="c">{"// Ask for the change, get the plan back"}</span>
           {"\n"}
           <span className="k">const</span> plan <span className="p">=</span> {"await ads.mutate(ops, { dryRun: "}

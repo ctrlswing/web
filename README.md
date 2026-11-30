@@ -10,7 +10,10 @@ Agents (and anyone changing the design): read `AGENTS.md` first. `CLAUDE.md` poi
 npm install
 npm run dev     # http://localhost:3000
 npm run build && npm start
+npm test        # Playwright smoke tests
 ```
+
+Tests build the site and serve it on port 3210 with no Kit or Stripe keys, so they never call either service. On a new machine, run `npx playwright install chromium` once before `npm test`.
 
 ## Where things live
 

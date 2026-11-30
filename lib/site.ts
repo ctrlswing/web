@@ -1,10 +1,13 @@
-// Everything on the home and about pages that isn't layout lives here.
+// Site-wide copy and settings: name, links, Now items, newsletter line, booking link.
 export const site = {
   name: "ctrlswing",
   url: "https://ctrlswing.com",
   author: "Jackson",
   email: "jackson@ctrlswing.com",
   description: "I build websites, software, and apps with AI.",
+  // Cal.com link for booking a Working Session after checkout. Leave empty until it exists:
+  // /work/thanks then asks people to reply with two times instead.
+  bookingUrl: "",
 };
 
 export type Link = { label: string; href: string };
@@ -31,7 +34,7 @@ export const now: NowItem[] = [
   {
     title: "Work with me",
     description: "Automate your ad busywork",
-    href: "mailto:jackson@ctrlswing.com",
+    href: "/work",
   },
 ];
 

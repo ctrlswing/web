@@ -9,6 +9,11 @@ export const metadata: Metadata = {
   metadataBase: new URL(site.url),
   title: { default: `${site.author} (@${site.name})`, template: `%s · ${site.author}` },
   description: site.description,
+  alternates: {
+    types: {
+      "application/rss+xml": "/rss.xml",
+    },
+  },
 };
 
 export default function RootLayout({ children }: { children: ReactNode }) {

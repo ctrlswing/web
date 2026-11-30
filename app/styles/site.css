@@ -2,19 +2,6 @@
 
 html, body { margin: 0; background: var(--bg); }
 
-/* Subscribe: one line of text, one field, one button. */
-.cs-subscribe { display: flex; flex-direction: column; gap: var(--gap-2x); }
-.cs-subscribe label { color: var(--text-color); }
-.qp-section-body > .cs-subscribe { margin: 0; }
-.cs-subscribe-row { display: flex; gap: var(--gap); max-width: 420px; }
-.cs-subscribe .qp-input { height: 32px; padding: 0 10px; }
-.cs-subscribe .qp-button { flex: none; }
-.cs-subscribe-status { margin: 0; color: var(--mono11); font: 400 14px/20px var(--font-sans); }
-
-/* Post header spacing inside prose. */
-.cs-post > header { margin-bottom: 0; }
-.cs-post > header .qp-heading { margin: 0; }
-
 /* Media: full column width, placeholders while drafting. */
 .cs-figure { width: 100%; }
 .cs-figure > img, .cs-figure > .qp-media { width: 100%; height: auto; }

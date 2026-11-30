@@ -33,9 +33,7 @@ npm run build && npm start
 
 ## Before launch
 
-- Real posts in `lib/posts.tsx` (or move to MDX).
-- `/privacy` and `/terms` pages (the footer already links to them).
-- Storage, double opt-in and rate limiting in `app/api/subscribe/route.ts`.
+See the "Open before launch" list in `AGENTS.md`.
 
 ## Style notes
 

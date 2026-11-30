@@ -18,7 +18,7 @@ export default async function PostPage({ params }: Props) {
   if (!post) notFound();
   return (
     <Page nav={null}>
-      <article className="qp-prose cs-post">
+      <article className="qp-prose">
         <header>
           <h1 className="qp-heading">{post.title}</h1>
           <time className="qp-date" dateTime={post.date}>{formatDate(post.date)}</time>

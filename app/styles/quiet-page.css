@@ -12,6 +12,8 @@
 }
 .qp-root ::selection, .qp-page ::selection { background: var(--selection); text-shadow: none; }
 .qp-root :focus-visible, .qp-page :focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; border-radius: 2px; }
+/* Jump links (#book, #newsletter) land below the edge blur, never under it. */
+.qp-page [id] { scroll-margin-top: var(--gap-16x); }
 
 /* ---------- Page grid: rail · column · rail ----------
    The page's columns are defined once, on .qp-page, and everything on the page uses
@@ -153,12 +155,55 @@
 .qp-year-group + .qp-year-group { margin-top: var(--gap-3x); }
 .qp-year-label { display: block; margin: 0 0 var(--gap); font: 400 16px/28px var(--font-display); font-feature-settings: "tnum" 1; color: var(--mono11); }
 
+/* ---------- Disclosure: an accordion (FAQ) ----------
+   Full-width rows between mono5 hairlines. The question is medium weight in fg, with a
+   typed + at the right that becomes a typed − when open (characters, not icons, and
+   hidden from screen readers, which announce expanded and collapsed themselves). The
+   whole row is the control. Closed by default. Nothing animates. */
+.qp-disclosures { margin: 0; border-bottom: 1px solid var(--mono5); }
+.qp-disclosure { border-top: 1px solid var(--mono5); }
+.qp-disclosure > summary {
+  display: flex; justify-content: space-between; align-items: baseline; gap: var(--gap-2x);
+  padding: 12px 0; list-style: none; cursor: pointer;
+  font: 500 16px/28px var(--font-sans); color: var(--fg);
+}
+.qp-disclosure > summary::-webkit-details-marker { display: none; }
+.qp-disclosure > summary::marker { content: ""; }
+.qp-disclosure > summary::after {
+  content: "+" / ""; flex: none; width: 1ch; text-align: center;
+  font: 400 18px/28px var(--font-display); color: var(--mono11);
+  transition: color var(--transition-xx);
+}
+.qp-disclosure[open] > summary::after { content: "\2212" / ""; }
+.qp-disclosure > summary:hover::after { color: var(--fg); transition-duration: var(--transition-fast); }
+.qp-disclosure > :not(summary) { margin: -4px 0 0; padding-bottom: 14px; color: var(--text-color); }
+.qp-disclosure > :not(summary) + :not(summary) { margin-top: var(--gap); }
+
+/* ---------- Notice: one line of status ----------
+   What happened after an action (a checkout was canceled, a signup failed), in words.
+   fg, weight 500, no color, no box: the words carry the meaning. */
+.qp-notice { margin: 0; font: 500 16px/28px var(--font-sans); color: var(--fg); }
+
+/* ---------- Signup: one line, one field, one button ----------
+   On success the row gives way to a confirmation addressed to the person, which types
+   itself out once (the consumer's script does the typing; see Signup README). */
+.qp-signup { display: flex; flex-direction: column; gap: var(--gap-2x); margin: 0; }
+.qp-signup > label { color: var(--text-color); }
+.qp-signup-row { display: flex; align-items: flex-start; gap: var(--gap); max-width: 420px; }
+.qp-signup .qp-input { height: 36px; padding: 0 12px; }
+.qp-signup .qp-button { flex: none; }
+.qp-signup-done { display: flex; align-items: center; min-height: 38px; margin: 0; font: 500 16px/28px var(--font-sans); color: var(--fg); }
+.qp-signup-aside { margin: calc(-1 * var(--gap)) 0 0; font: 400 14px/20px var(--font-sans); color: var(--mono11); }
+
 /* ---------- Sidenote ---------- */
 .qp-sidenote { font: 400 14px/22px var(--font-sans); color: var(--mono9); margin-top: 3px; }
 @media (max-width: 1024px) { .qp-sidenote { margin: var(--gap-2x) 0 var(--gap-2x) var(--gap-2x); } }
 
 /* ---------- Post date ---------- */
 .qp-date { display: block; font: 400 16px/28px var(--font-display); font-feature-settings: "zero" 0; color: var(--mono11); margin: 0 0 42px; }
+/* PostHeader as the first child of prose: the date sets the 42px gap to the body. */
+.qp-prose > header { margin-bottom: 0; }
+.qp-prose > header .qp-heading { margin: 0; }
 
 /* ---------- Nav ----------
    Every page but the home page. Desktop: stacked in the left rail, sticky at page-top,
@@ -228,23 +273,41 @@
 /* ---------- Separator ---------- */
 .qp-separator { border: 0; height: 1px; background: var(--mono5); margin: var(--gap-4x) 0; }
 
-/* ---------- Button ---------- */
+/* ---------- Button: a key ----------
+   Buttons sit like keys on a keyboard: a 1px mono6 outline and a 2px mono6 edge under
+   them. Hover lifts the key 1px (the edge grows to 3px); pressing pushes it down 2px
+   onto the page (the edge disappears). Gray, never colored: the link color stays the
+   sign of a link, and the words say what the key does. The one place the page has depth. */
 .qp-button {
-  --h: 32px; --fs: 14px;
+  --h: 36px; --fs: 14px; --edge: var(--mono6);
   display: inline-flex; align-items: center; justify-content: center; gap: var(--gap-s);
-  height: var(--h); padding: 0 10px; margin: 0;
-  font: 500 var(--fs)/var(--h) var(--font-ui); color: var(--mono11);
-  background: var(--bg); border: 1px solid var(--mono6); border-radius: var(--radius-control);
+  height: var(--h); padding: 0 14px; margin: 0 0 2px;
+  font: 500 var(--fs)/1 var(--font-ui); color: var(--fg);
+  background: var(--bg); border: 1px solid var(--mono6); border-radius: var(--radius);
+  box-shadow: 0 2px 0 var(--edge);
   cursor: pointer; user-select: none; text-decoration: none; appearance: none;
-  transition: color var(--transition-fast), border-color var(--transition-fast), background var(--transition-fast);
+  transition: transform var(--transition-fast), box-shadow var(--transition-fast), background var(--transition-fast), border-color var(--transition-fast);
 }
-@media (hover: hover) { .qp-button:not([disabled]):hover { background: var(--mono4); } }
-.qp-button:not([disabled]):active { background: var(--mono5); border-color: var(--mono7); color: var(--mono12); }
-.qp-button[disabled] { cursor: not-allowed; color: var(--mono8); }
-.qp-button.qp-ghost { border-color: transparent; }
-.qp-button.qp-ghost:not([disabled]):active { border-color: var(--mono5); }
-.qp-button.qp-sm { --h: 28px; --fs: 13px; }
-.qp-button.qp-lg { --h: 40px; --fs: 16px; }
+@media (hover: hover) {
+  .qp-button:not([disabled]):hover { --edge: var(--mono7); border-color: var(--mono7); background: var(--mono1); transform: translateY(-1px); box-shadow: 0 3px 0 var(--edge); }
+}
+.qp-button:not([disabled]):active { transform: translateY(2px); box-shadow: 0 0 0 var(--edge); background: var(--mono3); transition-duration: var(--transition-fastest); }
+.qp-button[disabled] { cursor: not-allowed; color: var(--mono8); box-shadow: none; transform: none; }
+.qp-button.qp-ghost { border-color: transparent; box-shadow: none; }
+.qp-button.qp-ghost:not([disabled]):hover { transform: none; box-shadow: none; background: var(--mono3); }
+.qp-button.qp-ghost:not([disabled]):active { transform: none; border-color: var(--mono5); }
+.qp-button.qp-sm { --h: 30px; --fs: 13px; padding: 0 10px; }
+.qp-button.qp-lg { --h: 44px; --fs: 16px; padding: 0 18px; }
+@media (prefers-reduced-motion: reduce) {
+  .qp-button:not([disabled]):hover, .qp-button:not([disabled]):active { transform: none; }
+}
+
+/* A primary action with one short note under it (terms, a refund window). */
+.qp-action { display: flex; flex-direction: column; align-items: flex-start; gap: var(--gap); margin: 0; }
+.qp-action-note { margin: 0; font: 400 14px/20px var(--font-sans); color: var(--mono11); }
+
+/* Text for screen readers only (a full sentence while its visible copy is still typing). */
+.qp-sr-only { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
 
 /* ---------- Textarea / input ---------- */
 .qp-input {

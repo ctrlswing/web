@@ -1,0 +1,46 @@
+import type { Metadata } from "next";
+import { DocHeader } from "@/components/DocHeader";
+import { Page } from "@/components/Page";
+import { site } from "@/lib/site";
+
+export const metadata: Metadata = { title: "Privacy" };
+
+export default function Privacy() {
+  const email = <a href={`mailto:${site.email}`}>{site.email}</a>;
+  return (
+    <Page nav={null}>
+      <article className="qp-prose">
+        <DocHeader title="Privacy" updated="2026-11-30" />
+        <p>This site is operated by Jackson (@ctrlswing) at ctrlswing.com.</p>
+
+        <h2>What is collected</h2>
+        <ul>
+          <li>
+            <strong>Newsletter signup:</strong> If you subscribe, your email address is sent through <code>/api/subscribe</code> and
+            stored with Kit (ConvertKit) so I can send short notes and manage unsubscribes.
+          </li>
+          <li>
+            <strong>Working Session checkout:</strong> Payments are processed by Stripe. Stripe collects your billing details,
+            email address, store URL, and the task note you submit at checkout. Card numbers never touch ctrlswing.com servers.
+          </li>
+          <li>
+            <strong>Hosting:</strong> The site runs on Vercel, which keeps request logs, including IP addresses, to run and
+            protect the site. When you book a Working Session, your store URL is also written to those logs.
+          </li>
+          <li>
+            <strong>Direct email:</strong> If you email {email}, I keep the message so I can reply and work with you.
+          </li>
+        </ul>
+
+        <h2>What is not collected</h2>
+        <p>No third-party ad tracking pixels. No selling, renting, or sharing your email address with data brokers.</p>
+
+        <h2>Your choices</h2>
+        <p>
+          Every newsletter email includes a one-click unsubscribe link. To export or delete any information you have shared,
+          email {email}.
+        </p>
+      </article>
+    </Page>
+  );
+}

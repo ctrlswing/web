@@ -24,6 +24,8 @@
   --selection: #00000017;
   --alpha: #ffffffe6;
   --focus-ring: var(--mono11);
+  --on-image: #ffffff;
+  --scrim: #0b0d14;
   --gap-s: 4px;
   --gap: 8px;
   --gap-2x: 16px;

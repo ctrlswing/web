@@ -19,8 +19,13 @@ function Section({ id, label, heading = "h2", children }: { id: string; label: s
 const A = ({ href, children }: { href: string; children: ReactNode }) =>
   isExternal(href) || href.startsWith("mailto:") ? <a href={href}>{children}</a> : <Link href={href}>{children}</Link>;
 
+type Props = { searchParams: Promise<{ subscribed?: string; subscribe?: string }> };
+
 // Home has no Nav: the left rail holds the section labels instead.
-export default function Home() {
+// It reads the newsletter status that /api/subscribe sends back to people without JavaScript.
+export default async function Home({ searchParams }: Props) {
+  const q = await searchParams;
+  const signupStatus = q.subscribed ? "subscribed" : q.subscribe;
   return (
     <Page>
       <div className="qp-sections">
@@ -48,7 +53,7 @@ export default function Home() {
         </Section>
 
         <Section id="newsletter" label="Newsletter">
-          <SubscribeForm line={subscribeLine} />
+          <SubscribeForm line={subscribeLine} status={signupStatus} />
         </Section>
 
         <Section id="posts" label="Posts">

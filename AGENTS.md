@@ -19,13 +19,20 @@ npm start
 
 | Path | What |
 | --- | --- |
-| `lib/site.ts` | All home and nav copy: name, link row, Now items, newsletter line. Most copy edits happen here. |
+| `lib/site.ts` | Site-wide copy and settings: name, link row, Now items, newsletter line, `bookingUrl` (Cal.com link shown on `/work/thanks`; empty until it exists). |
 | `lib/posts.tsx` | Posts (title, date, body). The current posts are **samples**. |
 | `app/page.tsx` | Home: rail sections (intro, Now, Newsletter, Posts). |
 | `app/about/page.tsx` | About. |
+| `app/work/page.tsx` | Work with me: the $350 Working Session, checkout button, examples, FAQ. Shows a Notice when checkout sends people back (`?canceled=1`, `?checkout=…`, anchored to `#book`). |
+| `app/work/thanks/page.tsx` | After payment (Stripe `success_url`). Not indexed. |
+| `app/privacy/page.tsx`, `app/terms/page.tsx` | Legal pages. Update the `updated` date in `DocHeader` whenever the text changes. |
 | `app/posts/[slug]/page.tsx` | Post template: title, date, body. |
-| `components/` | `Page` (page shell), `Nav`, `Footer`, `EdgeBlur`, `Media` (`Figure`, `Video`, `Audio`), `SubscribeForm`. |
-| `app/api/subscribe/route.ts` | Self-hosted newsletter endpoint (storage and confirmation email are TODO). |
+| `components/` | `Page` (page shell), `Nav`, `Footer`, `EdgeBlur`, `Notice`, `DocHeader`, `Media` (`Figure`, `Video`, `Audio`), `SubscribeForm` (Signup, with the typed confirmation). |
+| `app/api/subscribe/route.ts` | Newsletter signup through Kit (`KIT_*` env). No double opt-in. |
+| `app/api/checkout/route.ts`, `app/api/webhooks/stripe/route.ts` | Stripe Checkout for the Working Session and its webhook (`STRIPE_*` env). |
+| `lib/share-image.tsx`, `lib/og-art/`, `lib/og-fonts/` | Share images (design system ShareImage): a painting with the title centered. `app/opengraph-image.tsx` (home), `app/work/…`, `app/posts/[slug]/…`. Paintings come from the design system's Share art group. |
+| `app/sitemap.ts`, `app/robots.ts`, `app/rss.xml`, `app/llms.txt` | Feeds and crawler files. Add new public pages to the sitemap. |
+| `.env.example` | Every environment variable the site reads (Kit, Stripe, site URL). Real values live in `.env.local` and in Vercel, never in git. |
 | `app/styles/tokens.css` | **Generated** from the design system's `tokens.json`. Never edit by hand. |
 | `app/styles/quiet-page.css` | **Copied** unchanged from the design system's `components/bundle.css`. Never edit by hand. |
 | `app/styles/site.css` | The few site-only styles. Tokens only, no raw colors or sizes. |
@@ -49,6 +56,11 @@ Quiet Page lives at https://claude.ai/artifact/5SGeJLLipFSNRDT4S1zVEE (Jackson's
 - **Every page enters the same way.** The entrance animation is automatic: put a page's content in a single `.qp-prose` (or `.qp-sections` on home) directly inside `.qp-grid`, and don't add animation classes. Nav, footer and edge blur never animate.
 - **Footer** is Privacy and Terms only, no rule above it.
 - **Edge blur** must end above the first line of content at every width, so nothing is blurred on load. Don't change its height, `page-top` or `nav-bar-height` without checking this.
+- **Status in words.** After an action (checkout canceled, signup failed) show a `Notice` above the thing it's about; never color or icons.
+- **Signup** confirms with "You’re in, Name.", typed out once. It's the system's one moment of play; don't add others.
+- **FAQ** uses `<details class="qp-disclosure">` inside `.qp-disclosures`: accordion rows between hairlines, a typed + / −, closed by default. Questions are never link-colored.
+- **Buttons are keys** (`qp-button`): gray, with a 2px edge that lifts on hover and presses flat. Never colored.
+- **Share images** are the painting plus the title only, and the title must pass 3:1 over the brightest part of the painting behind it.
 - **Retired, don't bring back:** Signal (hashed colors, plates, readouts), arrow icons, the footer motto/year/plate, the italic back link.
 - **Two typefaces, both self-hosted** in `public/fonts`: Quiet Grotesk (the custom text face) and Inter (headings, labels, dates, controls). Nothing loads from Google or any other server. Emphasis (`<em>`) is Quiet Grotesk Medium, never italic; there is no italic or serif.
 - Text fields show focus with their border, not a ring, and stay at 16px (smaller makes iOS zoom).
@@ -73,5 +85,6 @@ Quiet Page lives at https://claude.ai/artifact/5SGeJLLipFSNRDT4S1zVEE (Jackson's
 ## Open before launch
 
 - Replace the sample posts in `lib/posts.tsx`.
-- Write `/privacy` and `/terms` (the footer already links to them).
-- Finish `app/api/subscribe/route.ts`: storage, double opt-in email, rate limiting.
+- Create the Cal.com booking link and set `bookingUrl` in `lib/site.ts` (or point `STRIPE_SUCCESS_URL` straight at it).
+- Set the Kit and Stripe variables from `.env.example` in Vercel, and point a Stripe webhook at `/api/webhooks/stripe` (`checkout.session.completed`).
+- Have the Privacy and Terms text reviewed before launch.

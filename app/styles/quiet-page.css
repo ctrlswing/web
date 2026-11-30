@@ -1,0 +1,340 @@
+/* Quiet Page: component styles. Every value comes from tokens.css. */
+
+/* ---------- Base ---------- */
+.qp-page, .qp-root {
+  font: 400 16px/28px var(--font-sans);
+  font-feature-settings: "kern", "frac";
+  color: var(--fg);
+  background: var(--bg);
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+.qp-root ::selection, .qp-page ::selection { background: var(--selection); text-shadow: none; }
+.qp-root :focus-visible, .qp-page :focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; border-radius: 2px; }
+
+/* ---------- Page grid: rail · column · rail ----------
+   The page's columns are defined once, on .qp-page, and everything on the page uses
+   them: main and its .qp-grid (and the home page's rail sections) by subgrid, the footer
+   by subgrid, the edge blur across all of them. So the content column, the left rail and
+   the footer line up on every page at every width, and the gutter between rail and
+   content is the same everywhere. Tracks never size to their content.
+     outer · left rail · content · right rail · outer
+   Desktop: rails up to rail-width (192), content-width (640), gaps gap-3x (24).
+   1024px and below: left rail gap-16x (128), right rail closed (sidenotes drop inline).
+   768px and below: rails closed, one column, side margins gap-3x. */
+.qp-page {
+  --qp-outer: max(var(--gap-3x), env(safe-area-inset-left, 0px), env(safe-area-inset-right, 0px));
+  display: grid;
+  grid-template-columns: minmax(calc(var(--qp-outer) - var(--gap-3x)), 1fr) minmax(0, var(--rail-width)) var(--content-width) minmax(0, var(--rail-width)) minmax(calc(var(--qp-outer) - var(--gap-3x)), 1fr);
+  grid-template-rows: 1fr auto;
+  column-gap: var(--gap-3x);
+  min-height: 100vh; min-height: 100dvh;
+}
+.qp-page > .qp-main { grid-column: 2 / 5; grid-row: 1; display: grid; grid-template-columns: subgrid; align-content: start; padding-block: var(--page-top); min-width: 0; }
+.qp-page > .qp-footer { grid-column: 2 / 5; grid-row: 2; }
+/* Standalone grid (previews, or a page without .qp-page): its own fixed columns. */
+.qp-grid {
+  display: grid;
+  grid-template-columns: var(--rail-width) var(--content-width) var(--rail-width);
+  column-gap: var(--gap-3x);
+  align-items: baseline;
+}
+/* Inside a page, the grid takes the page's columns. */
+.qp-page > .qp-main > .qp-grid { grid-column: 1 / -1; grid-template-columns: subgrid; column-gap: normal; }
+.qp-grid > * { grid-column: 2; min-width: 0; }
+.qp-grid > .qp-rail-left { grid-column: 1; }
+.qp-grid > .qp-rail-right { grid-column: 3; }
+@media (max-width: 1024px) {
+  .qp-page { grid-template-columns: minmax(calc(var(--qp-outer) - var(--gap-3x)), 1fr) var(--gap-16x) minmax(0, var(--content-width)) 0 minmax(calc(var(--qp-outer) - var(--gap-3x)), 1fr); }
+  .qp-grid { grid-template-columns: var(--gap-16x) minmax(0, var(--content-width)) 0; }
+}
+@media (max-width: 768px) {
+  .qp-page { grid-template-columns: minmax(var(--qp-outer), 1fr) 0 minmax(0, var(--content-width)) 0 minmax(var(--qp-outer), 1fr); column-gap: 0; }
+  .qp-page > .qp-main { padding-block: var(--gap-8x); }
+  .qp-grid { display: flex; flex-direction: column; }
+}
+
+/* ---------- Prose ---------- */
+.qp-prose { width: 100%; max-width: var(--content-width); color: var(--text-color); }
+.qp-prose > * { margin: 0; }
+.qp-prose > :not(:last-child) { margin-bottom: var(--prose-gap); }
+.qp-prose > :where(h1, h2, h3, h4) { margin-top: var(--heading-gap); margin-bottom: var(--prose-gap); }
+.qp-prose > :first-child { margin-top: 0; }
+.qp-prose :where(p, li) { font: 400 16px/28px var(--font-sans); font-feature-settings: "kern", "frac"; }
+.qp-prose :where(h1, h2, h3, h4), .qp-heading {
+  font: 500 16px/28px var(--font-display);
+  font-feature-settings: "kern", "calt", "case";
+  color: var(--fg);
+  margin: 0;
+  text-wrap: balance;
+}
+/* Emphasis is weight, not a second typeface: Quiet Grotesk Medium in fg. No italics anywhere. */
+.qp-prose :where(em, i), .qp-em { font-style: normal; font-weight: 500; color: var(--fg); }
+.qp-prose :where(b, strong) { font-weight: 500; color: var(--fg); }
+
+/* ---------- Text variants ---------- */
+.qp-text { font: 400 16px/28px var(--font-sans); margin: 0; }
+.qp-small { font: 400 14px/20px var(--font-sans); }
+.qp-dim { color: var(--mono11); }
+.qp-low { color: var(--mono9); }
+.qp-tnum { font-feature-settings: "tnum" 1; font-variant-numeric: tabular-nums; }
+
+/* ---------- Links ----------
+   One treatment for every link in content: the `link` color, no underline at rest,
+   a 1px underline in the same color on hover. Inside .qp-prose or a .qp-section-body any <a> gets it.
+   Navigation (Nav, Footer) is the only exception: gray, known by where it sits. */
+.qp-link, :is(.qp-prose, .qp-section-body) a:not(.qp-anchor) {
+  color: var(--link);
+  text-decoration: underline;
+  text-decoration-color: transparent;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 2.5px;
+  transition: text-decoration-color var(--transition-xx);
+}
+.qp-link:hover, :is(.qp-prose, .qp-section-body) a:not(.qp-anchor):hover { text-decoration-color: currentColor; transition-duration: var(--transition-fast); }
+.qp-anchor { color: inherit; text-decoration: none; }
+.qp-anchor::after {
+  content: "#"; margin-left: var(--gap); color: var(--mono9); font-weight: 400;
+  opacity: 0; transition: opacity var(--transition-med);
+}
+.qp-anchor:hover::after, .qp-anchor:focus-visible::after { opacity: 1; }
+
+/* A row of links (profiles, elsewhere): separated by space only, never dots or pipes.
+   It belongs to the paragraph above it, so it sits a short step below, not a full prose-gap. */
+.qp-link-row { display: flex; flex-wrap: wrap; column-gap: var(--gap-2x); row-gap: 0; margin: 0; }
+.qp-prose > :has(+ .qp-link-row) { margin-bottom: var(--gap); }
+.qp-section-body > .qp-link-row { margin-top: var(--gap); }
+
+/* ---------- Index: horizontal scroller of columns ---------- */
+.qp-scroller { display: flex; overflow-x: auto; scrollbar-width: none; padding-bottom: var(--gap-3x);
+  -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 20%), transparent); mask-image: linear-gradient(to right, #000 calc(100% - 20%), transparent); }
+.qp-scroller::-webkit-scrollbar { display: none; }
+.qp-columns { display: flex; gap: var(--gap-4x); }
+.qp-column { width: var(--rail-width); flex: none; }
+.qp-column > .qp-label { margin: 0 0 var(--gap-2x); }
+.qp-label { font: 500 14px/20px var(--font-display); font-feature-settings: "kern", "case"; color: var(--mono11); }
+.qp-entries { display: flex; flex-direction: column; gap: var(--gap-3x); }
+.qp-entry { min-height: var(--entry-min-height); }
+.qp-entry-title { display: block; font: 400 16px/28px var(--font-sans); }
+.qp-entry-desc { font: 400 16px/28px var(--font-sans); color: var(--mono11); margin: 0; }
+
+/* ---------- Rail sections (home page) ----------
+   The left rail is for wayfinding on every page: the Nav on inner pages, section labels on
+   the home page. Each section's label sits in the rail on the baseline of its first line;
+   its body sits in the content column, exactly where every other page's content sits. */
+.qp-grid > .qp-sections { grid-column: 1 / span 2; display: grid; grid-template-columns: subgrid; row-gap: var(--heading-gap); min-width: 0; }
+.qp-sections > .qp-section { grid-column: 1 / -1; display: grid; grid-template-columns: subgrid; align-items: baseline; min-width: 0; }
+.qp-rail-label { grid-column: 1; margin: 0; font: 500 16px/28px var(--font-display); font-feature-settings: "kern", "calt", "case"; color: var(--fg); text-wrap: balance; }
+.qp-section-body { grid-column: 2; min-width: 0; font: 400 16px/28px var(--font-sans); font-feature-settings: "kern", "frac"; color: var(--text-color); }
+.qp-section-body > * { margin: 0; }
+.qp-section-body > * + * { margin-top: var(--prose-gap); }
+@media (max-width: 768px) {
+  .qp-grid > .qp-sections { display: flex; flex-direction: column; row-gap: var(--heading-gap); }
+  .qp-sections > .qp-section { display: block; }
+  .qp-rail-label { margin-bottom: var(--gap-2x); }
+}
+
+/* ---------- Item list: one line per item ----------
+   A link, then (optionally) a short description on the same line in text-color.
+   Used for "Now" and for post titles. When the column is too narrow for one line
+   (under 480px), every item stacks its description under its link, so no item breaks
+   differently from its neighbors. */
+.qp-items { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--gap); container-type: inline-size; }
+.qp-items > li { margin: 0; padding: 0; display: flex; flex-wrap: wrap; column-gap: var(--gap-2x); row-gap: 0; }
+.qp-items > li::before, .qp-items > li::marker { content: none; }
+.qp-item-desc { color: var(--text-color); }
+@container (max-width: 480px) {
+  .qp-items > li:has(.qp-item-desc) { flex-direction: column; }
+}
+.qp-items:has(.qp-item-desc) { gap: var(--gap); }
+@media (max-width: 768px) { .qp-items:has(.qp-item-desc) { gap: var(--gap-2x); } }
+/* Grouped by year: the year is a small dim subhead above its group. */
+.qp-year-group + .qp-year-group { margin-top: var(--gap-3x); }
+.qp-year-label { display: block; margin: 0 0 var(--gap); font: 400 16px/28px var(--font-display); font-feature-settings: "tnum" 1; color: var(--mono11); }
+
+/* ---------- Sidenote ---------- */
+.qp-sidenote { font: 400 14px/22px var(--font-sans); color: var(--mono9); margin-top: 3px; }
+@media (max-width: 1024px) { .qp-sidenote { margin: var(--gap-2x) 0 var(--gap-2x) var(--gap-2x); } }
+
+/* ---------- Post date ---------- */
+.qp-date { display: block; font: 400 16px/28px var(--font-display); font-feature-settings: "zero" 0; color: var(--mono11); margin: 0 0 42px; }
+
+/* ---------- Nav ----------
+   Every page but the home page. Desktop: stacked in the left rail, sticky at page-top,
+   on the same baseline as the first line of content. Phones: a bar fixed to the top,
+   over the edge blur. Gray like the footer; the page you're on is in fg. */
+.qp-grid > .qp-nav { grid-column: 1; }
+.qp-nav { position: sticky; top: var(--page-top); display: flex; flex-direction: column; align-items: flex-start; font: 400 16px/28px var(--font-sans); }
+.qp-nav a {
+  color: var(--mono11); text-decoration: underline; text-decoration-color: transparent;
+  text-decoration-thickness: 1px; text-underline-offset: 2.5px;
+  transition: color var(--transition-xx), text-decoration-color var(--transition-xx);
+}
+.qp-nav a:hover { color: var(--fg); text-decoration-color: currentColor; transition-duration: var(--transition-fast); }
+.qp-nav a[aria-current="page"] { color: var(--fg); }
+.qp-nav .qp-nav-site { color: var(--fg); font: 500 16px/28px var(--font-display); font-feature-settings: "kern", "case"; }
+@media (max-width: 768px) {
+  .qp-nav {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 2; height: var(--nav-bar-height);
+    flex-direction: row; align-items: center; gap: var(--gap-2x);
+    padding-left: max(var(--gap-3x), env(safe-area-inset-left, 0px)); padding-right: max(var(--gap-3x), env(safe-area-inset-right, 0px));
+    padding-top: env(safe-area-inset-top, 0px);
+  }
+  .qp-nav .qp-nav-site { margin-right: auto; }
+  /* under the bar, the edge blur turns into a soft solid fade so the nav text never sits on content */
+  .qp-page:has(.qp-nav) > .qp-edge-blur { background: linear-gradient(to bottom, var(--bg) calc(var(--nav-bar-height) - 8px), transparent); }
+  .qp-page:has(.qp-nav) .qp-main { padding-top: calc(var(--nav-bar-height) + var(--gap-6x)); }
+}
+
+/* ---------- Quote ---------- */
+.qp-prose blockquote, .qp-quote { position: relative; margin: 0; color: var(--mono11); quotes: "“" "”" "‘" "’"; }
+.qp-prose blockquote *, .qp-quote * { color: var(--mono11); }
+.qp-prose blockquote::before, .qp-quote::before { content: open-quote; position: absolute; left: -2px; transform: translateX(-100%); }
+.qp-prose blockquote > :last-child::after, .qp-quote > :last-child::after { content: close-quote; margin-left: 2px; }
+
+/* ---------- Lists ---------- */
+.qp-prose ul { padding-left: var(--gap-2x); list-style: disc outside; }
+.qp-prose li > ul { list-style-type: circle; }
+.qp-prose li::marker { color: var(--mono11); }
+.qp-prose li + li, .qp-prose li > ul { margin-top: var(--gap); }
+.qp-prose ol { --counter: 12px; counter-reset: qp-ol; list-style: none; padding: 0; }
+.qp-prose ol li { --l: calc(var(--counter) + var(--gap-2x)); padding-left: var(--l); text-indent: calc(-1 * var(--l)); }
+.qp-prose ol li::before {
+  counter-increment: qp-ol; content: counter(qp-ol);
+  display: inline-flex; justify-content: flex-end; min-width: var(--counter); margin-right: var(--gap-2x);
+  color: var(--mono11); font-feature-settings: "tnum" 1; letter-spacing: -.05em; text-indent: 0;
+}
+.qp-prose ol.qp-notes li { font: 400 14px/20px var(--font-sans); }
+
+/* ---------- Code ---------- */
+.qp-prose code:not(pre code), .qp-code { font: 400 13px/1.7 var(--font-mono); color: var(--mono12); background: var(--mono4); border-radius: var(--radius-control); padding: var(--gap-s); }
+.qp-prose pre, .qp-codeblock {
+  margin: 0; padding: 12px var(--gap-2x); overflow-x: auto; tab-size: 4;
+  background: var(--mono3); border-radius: var(--radius);
+  font: 400 13px/24px var(--font-mono); color: var(--mono12);
+}
+.qp-codeblock .c { color: var(--mono9); }   /* comment */
+.qp-codeblock .k { color: var(--mono10); }  /* keyword, number */
+.qp-codeblock .p { color: var(--mono9); }   /* punctuation, operator */
+.qp-codeblock .s { color: var(--mono11); }  /* string, property */
+.qp-codeblock .hl { display: block; margin: 0 calc(-1 * var(--gap-2x)); padding: 0 var(--gap-2x); background: var(--mono5); }
+
+/* ---------- Figure ---------- */
+.qp-figure { display: flex; flex-direction: column; align-items: flex-start; margin: var(--gap-8x) 0; }
+.qp-figure img, .qp-figure .qp-media { border-radius: var(--radius-control); filter: drop-shadow(var(--shadow-figure)); max-width: 100%; display: block; }
+.qp-figure figcaption { font: 400 14px/20px var(--font-sans); color: var(--mono11); margin-top: var(--gap-2x); }
+
+/* ---------- Separator ---------- */
+.qp-separator { border: 0; height: 1px; background: var(--mono5); margin: var(--gap-4x) 0; }
+
+/* ---------- Button ---------- */
+.qp-button {
+  --h: 32px; --fs: 14px;
+  display: inline-flex; align-items: center; justify-content: center; gap: var(--gap-s);
+  height: var(--h); padding: 0 10px; margin: 0;
+  font: 500 var(--fs)/var(--h) var(--font-ui); color: var(--mono11);
+  background: var(--bg); border: 1px solid var(--mono6); border-radius: var(--radius-control);
+  cursor: pointer; user-select: none; text-decoration: none; appearance: none;
+  transition: color var(--transition-fast), border-color var(--transition-fast), background var(--transition-fast);
+}
+@media (hover: hover) { .qp-button:not([disabled]):hover { background: var(--mono4); } }
+.qp-button:not([disabled]):active { background: var(--mono5); border-color: var(--mono7); color: var(--mono12); }
+.qp-button[disabled] { cursor: not-allowed; color: var(--mono8); }
+.qp-button.qp-ghost { border-color: transparent; }
+.qp-button.qp-ghost:not([disabled]):active { border-color: var(--mono5); }
+.qp-button.qp-sm { --h: 28px; --fs: 13px; }
+.qp-button.qp-lg { --h: 40px; --fs: 16px; }
+
+/* ---------- Textarea / input ---------- */
+.qp-input {
+  appearance: none; margin: 0; padding: 8px 12px; width: 100%; box-sizing: border-box; resize: none;
+  font: 400 16px/1.5 var(--font-ui); color: var(--mono12); caret-color: var(--mono12);
+  background: transparent; border: 1px solid var(--mono5); border-radius: var(--radius-control); outline: none;
+  transition: color var(--transition-fast), border-color var(--transition-fast), background var(--transition-fast);
+}
+.qp-input::placeholder { color: var(--mono9); }
+.qp-input:hover, .qp-input:focus { background: var(--mono3); border-color: var(--mono6); }
+/* A text field shows focus on every click, not only from the keyboard, so an outer ring
+   would flash each time someone clicks to type. Its border turns focus-ring instead
+   (mono11: 5.9:1 light, 6.7:1 dark, well past 3:1). Links and buttons keep the ring. */
+.qp-input:focus, .qp-input:focus-visible { outline: none; border-color: var(--focus-ring); background: transparent; }
+.qp-input[disabled] { cursor: not-allowed; color: var(--mono8); }
+
+/* ---------- Footer ----------
+   Only the legal links (Privacy, Terms), on the content column (it sits on the page grid,
+   so it lines up with the content at every width). No rule above it:
+   space separates it from the page. Links behave like Nav links: gray, fg on hover. */
+.qp-footer { height: var(--footer-height); background: var(--bg); display: grid; grid-template-columns: subgrid; align-items: center; }
+.qp-footer > div { grid-column: 2; min-width: 0; display: flex; align-items: center; gap: var(--gap-2x); white-space: nowrap; }
+.qp-footer nav { display: flex; gap: var(--gap-2x); }
+.qp-footer a { font: 400 14px/20px var(--font-sans); color: var(--mono11); text-decoration: underline; text-decoration-color: transparent; text-decoration-thickness: 1px; text-underline-offset: 2.5px; transition: color var(--transition-xx), text-decoration-color var(--transition-xx); }
+.qp-footer a:hover { color: var(--fg); text-decoration-color: currentColor; transition-duration: var(--transition-fast); }
+
+/* ---------- Edge blur: progressive blur at the viewport edge ----------
+   Stacked backdrop-filter layers, each masked to a band, so blur ramps 0 -> ~3px
+   instead of one blur cross-fading with sharp pixels (which reads as low-res).
+   A blur has to read pixels beyond its own box; at the viewport edge there is nothing
+   there, and some engines (Safari especially) read it as transparent black, which
+   darkens the first few pixels: one dark fringe per layer, seen as stacked lines.
+   So every layer starts --qp-eb-bleed past the edge (and past both sides), and the
+   band clips them: the fringe is drawn, but outside what anyone can see.
+   The band spans the full window width, so its sides never land on the page either. The element itself carries no filter, mask or
+   opacity (that would cut its layers off from the page behind); ::before/::after are
+   two layers, two optional <i> children add more. It takes no space in the flow. */
+.qp-edge-blur {
+  --qp-eb-dir: to bottom;
+  --qp-eb-h: 96px;
+  --qp-eb-bleed: 16px;
+  position: sticky; top: 0; height: var(--qp-eb-h); z-index: 1; pointer-events: none; user-select: none;
+  overflow: clip;
+  background: linear-gradient(var(--qp-eb-dir), color-mix(in oklab, var(--bg) 45%, transparent), color-mix(in oklab, var(--bg) 12%, transparent) 55%, transparent);
+}
+/* On the page grid it spans every column (full window width) and every row, so it can
+   stick for the whole page; it overlaps the content instead of taking room. */
+.qp-page > .qp-edge-blur { grid-column: 1 / -1; grid-row: 1 / -1; align-self: start; }
+.qp-edge-blur::before, .qp-edge-blur::after, .qp-edge-blur > i {
+  content: ""; position: absolute; display: block; pointer-events: none;
+  inset: calc(-1 * var(--qp-eb-bleed)) calc(-1 * var(--qp-eb-bleed)) 0;
+  -webkit-backdrop-filter: blur(var(--qp-eb-blur)); backdrop-filter: blur(var(--qp-eb-blur));
+  /* stops are fractions of the visible band, measured from the edge, after the bleed */
+  -webkit-mask-image: linear-gradient(var(--qp-eb-dir), #000 calc(var(--qp-eb-bleed) + (100% - var(--qp-eb-bleed)) * var(--qp-eb-a)), transparent calc(var(--qp-eb-bleed) + (100% - var(--qp-eb-bleed)) * var(--qp-eb-b)));
+          mask-image: linear-gradient(var(--qp-eb-dir), #000 calc(var(--qp-eb-bleed) + (100% - var(--qp-eb-bleed)) * var(--qp-eb-a)), transparent calc(var(--qp-eb-bleed) + (100% - var(--qp-eb-bleed)) * var(--qp-eb-b)));
+}
+.qp-edge-blur > i:nth-child(1) { --qp-eb-blur: .5px;  --qp-eb-a: .55; --qp-eb-b: 1; }
+.qp-edge-blur::before          { --qp-eb-blur: 1px;   --qp-eb-a: .30; --qp-eb-b: .90; }
+.qp-edge-blur > i:nth-child(2) { --qp-eb-blur: 1.5px; --qp-eb-a: .10; --qp-eb-b: .70; }
+.qp-edge-blur::after           { --qp-eb-blur: 2.5px; --qp-eb-a: 0;   --qp-eb-b: .55; }
+.qp-edge-blur > i:nth-child(n+3) { display: none; }
+/* The band must end above the first line of content, or the page loads with its top line
+   already blurred. Desktop: 96px band, first line at page-top (128px). Phones: the first
+   line is at 64px, so the band is 48px; with the Nav bar it covers the bar plus a 32px
+   fade (88px), and content starts at nav-bar-height + gap-6x (104px). */
+@media (max-width: 768px) {
+  .qp-edge-blur { --qp-eb-h: 48px; }
+  .qp-page:has(.qp-nav) > .qp-edge-blur { --qp-eb-h: calc(var(--nav-bar-height) + var(--gap-4x)); }
+}
+.qp-edge-blur.qp-bottom { --qp-eb-dir: to top; top: auto; bottom: 0; }
+.qp-edge-blur.qp-bottom::before, .qp-edge-blur.qp-bottom::after, .qp-edge-blur.qp-bottom > i { inset: 0 calc(-1 * var(--qp-eb-bleed)) calc(-1 * var(--qp-eb-bleed)); }
+.qp-page > .qp-edge-blur.qp-bottom { align-self: end; }
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .qp-edge-blur { background: linear-gradient(var(--qp-eb-dir), var(--bg) 30%, transparent); }
+}
+
+/* ---------- Entrance ----------
+   Every page enters the same way, with no class to remember: each top-level block of the
+   page's content (the children of .qp-prose, or each rail section on the home page) fades
+   in and rises 10px, 120ms after the one before it (capped at the ninth block).
+   Nav, footer and edge blur never move: they are the frame. */
+@media (prefers-reduced-motion: no-preference) {
+  .qp-grid > :is(.qp-prose, .qp-sections) > * { animation: qp-enter var(--enter) both; animation-delay: calc(var(--qp-i, 0) * var(--stagger-step)); }
+  .qp-grid > :is(.qp-prose, .qp-sections) > :nth-child(2) { --qp-i: 1; }
+  .qp-grid > :is(.qp-prose, .qp-sections) > :nth-child(3) { --qp-i: 2; }
+  .qp-grid > :is(.qp-prose, .qp-sections) > :nth-child(4) { --qp-i: 3; }
+  .qp-grid > :is(.qp-prose, .qp-sections) > :nth-child(5) { --qp-i: 4; }
+  .qp-grid > :is(.qp-prose, .qp-sections) > :nth-child(6) { --qp-i: 5; }
+  .qp-grid > :is(.qp-prose, .qp-sections) > :nth-child(7) { --qp-i: 6; }
+  .qp-grid > :is(.qp-prose, .qp-sections) > :nth-child(8) { --qp-i: 7; }
+  .qp-grid > :is(.qp-prose, .qp-sections) > :nth-child(n+9) { --qp-i: 8; }
+}
+@keyframes qp-enter { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }

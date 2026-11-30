@@ -1,0 +1,90 @@
+/* Quiet Page tokens, generated from the design system's tokens.json. Edit the system, not this file. */
+@font-face { font-family: "Quiet Grotesk"; src: url("/fonts/QuietGrotesk-Regular.woff2") format("woff2"); font-weight: 400; font-style: normal; font-display: swap; }
+@font-face { font-family: "Quiet Grotesk"; src: url("/fonts/QuietGrotesk-Medium.woff2") format("woff2"); font-weight: 500; font-style: normal; font-display: swap; }
+@font-face { font-family: "Inter"; src: url("/fonts/Inter-Regular.woff2") format("woff2"); font-weight: 400; font-style: normal; font-display: swap; }
+@font-face { font-family: "Inter"; src: url("/fonts/Inter-Medium.woff2") format("woff2"); font-weight: 500; font-style: normal; font-display: swap; }
+:root {
+  color-scheme: light dark;
+  --bg: #ffffff;
+  --fg: #202020;
+  --text-color: #3a3a3a;
+  --link: #2a5db0;
+  --mono1: #fcfcfc;
+  --mono2: #f9f9f9;
+  --mono3: #f0f0f0;
+  --mono4: #e8e8e8;
+  --mono5: #e0e0e0;
+  --mono6: #d9d9d9;
+  --mono7: #cecece;
+  --mono8: #bbbbbb;
+  --mono9: #8d8d8d;
+  --mono10: #838383;
+  --mono11: #646464;
+  --mono12: #202020;
+  --selection: #00000017;
+  --alpha: #ffffffe6;
+  --focus-ring: var(--mono11);
+  --gap-s: 4px;
+  --gap: 8px;
+  --gap-2x: 16px;
+  --gap-3x: 24px;
+  --gap-4x: 32px;
+  --gap-6x: 48px;
+  --gap-8x: 64px;
+  --gap-12x: 72px;
+  --gap-16x: 128px;
+  --prose-gap: 28px;
+  --heading-gap: 56px;
+  --content-width: 640px;
+  --page-width: 1072px;
+  --rail-width: 192px;
+  --page-top: 128px;
+  --nav-bar-height: 56px;
+  --footer-height: 48px;
+  --entry-min-height: 84px;
+  --radius-xs: 3px;
+  --radius-s: 5px;
+  --radius-control: 6px;
+  --radius: 8px;
+  --radius-l: 10px;
+  --radius-xl: 14px;
+  --radius-full: 50%;
+  --shadow-s: 0 2px 20px 1px #110f0f0d;
+  --shadow-figure: 0 25px 20px #0000001a;
+  --shadow-focus: 0 0 0 2px #ffffff, 0 0 0 4px #cecece;
+  --transition-fastest: 80ms;
+  --transition-fast: 100ms;
+  --transition-med: 160ms;
+  --transition-xx: 240ms;
+  --transition-long: 480ms;
+  --enter: 600ms;
+  --stagger-step: 120ms;
+  --font-sans: "Quiet Grotesk", system-ui, sans-serif;
+  --font-display: "Inter", system-ui, sans-serif;
+  --font-ui: "Inter", system-ui, sans-serif;
+  --font-mono: "Menlo", ui-monospace, SFMono-Regular, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #1a1a1a;
+    --fg: #f2f2f2;
+    --text-color: #e5e5e5;
+    --link: #8ab4f8;
+    --mono1: #1a1a1a;
+    --mono2: #1c1c1c;
+    --mono3: #232323;
+    --mono4: #282828;
+    --mono5: #2e2e2e;
+    --mono6: #343434;
+    --mono7: #3e3e3e;
+    --mono8: #505050;
+    --mono9: #707070;
+    --mono10: #7e7e7e;
+    --mono11: #a0a0a0;
+    --mono12: #ededed;
+    --selection: #ffffff14;
+    --alpha: #1c1c1ce6;
+    --shadow-s: 0 2px 20px 1px #0000008c;
+    --shadow-focus: 0 0 0 2px #1a1a1a, 0 0 0 4px #3e3e3e;
+  }
+}

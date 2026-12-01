@@ -2,14 +2,8 @@ import type { ReactNode } from "react";
 import Link from "next/link";
 import { Page } from "@/components/Page";
 import { SubscribeForm } from "@/components/SubscribeForm";
-import { postsByYear, sortedPosts } from "@/lib/posts";
+import { postsByYear } from "@/lib/posts";
 import { isExternal, now, profileLinks, subscribeLine } from "@/lib/site";
-
-// The newest post, offered in the signup confirmation as something to read meanwhile.
-function latestPost() {
-  const p = sortedPosts()[0];
-  return p ? { title: p.title, href: `/posts/${p.slug}` } : undefined;
-}
 
 // A home-page section: its label in the left rail, its body in the content column.
 function Section({ id, label, heading = "h2", children }: { id: string; label: string; heading?: "h1" | "h2"; children: ReactNode }) {
@@ -59,7 +53,7 @@ export default async function Home({ searchParams }: Props) {
         </Section>
 
         <Section id="newsletter" label="Newsletter">
-          <SubscribeForm line={subscribeLine} status={signupStatus} latest={latestPost()} />
+          <SubscribeForm line={subscribeLine} status={signupStatus} />
         </Section>
 
         <Section id="posts" label="Posts">

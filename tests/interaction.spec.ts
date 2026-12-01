@@ -43,17 +43,18 @@ for (const [name, viewport] of [
   });
 }
 
-test("subscribing shows the confirmation in place, with the address and the newest post", async ({ page }) => {
+test("subscribing replaces the field with “You’re in.” in place, and nothing below moves", async ({ page }) => {
   await page.route("**/api/subscribe", (r) => r.fulfill({ status: 200, contentType: "application/json", body: '{"ok":true}' }));
   await page.goto("/#newsletter");
+  const below = () => page.locator("#posts").evaluate((el) => el.getBoundingClientRect().top + window.scrollY);
+  // Let the page finish entering (sections rise 10px as they fade in) before measuring.
+  await page.evaluate(() => Promise.all(document.getAnimations().map((a) => a.finished)));
+  const before = await below();
   await page.fill("#cs-email", "reader@example.com");
   await page.click(".qp-signup .qp-button");
   const done = page.locator(".qp-signup-done");
-  await expect(done.locator(".qp-signup-title")).toHaveText("You’re in.");
-  await expect(done.locator(".qp-signup-title")).toBeFocused();
-  await expect(done.locator("strong")).toHaveText("reader@example.com");
-  await expect(done.locator(`a[href^="/posts/"]`)).toHaveCount(1);
-  await done.getByRole("link", { name: "Change it" }).click();
-  await expect(page.locator("#cs-email")).toHaveValue("reader@example.com");
-  await expect(page.locator("#cs-email")).toBeFocused();
+  await expect(done).toHaveText("You’re in.");
+  await expect(done).toBeFocused();
+  await expect(page.locator(".qp-signup")).not.toContainText("reader@example.com");
+  expect(await below()).toBe(before);
 });

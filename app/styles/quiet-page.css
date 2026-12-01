@@ -186,27 +186,21 @@
 
 /* ---------- Signup: one line, one field, one button ----------
    The field is 38px: the key's 36px face plus its 2px edge, so field and key share a top
-   and a bottom. On success the whole form gives way to a confirmation (see Signup README):
-   "You're in." stamped in (the system's one moment of play), then where the next note
-   goes, and something to read meanwhile. Same 16px as everything else. */
+   and a bottom. On success the row gives way, in place, to "You're in." and nothing else,
+   stamped in (the system's one moment of play), at the row's height so nothing below moves. */
 .qp-signup { display: flex; flex-direction: column; gap: var(--gap-2x); margin: 0; }
 .qp-signup > label { color: var(--text-color); }
 .qp-signup-row { display: flex; align-items: flex-start; gap: var(--gap); max-width: 420px; }
 .qp-signup .qp-input { height: 38px; padding: 0 12px; }
 .qp-signup .qp-button { flex: none; }
-.qp-signup-done { display: flex; flex-direction: column; gap: var(--gap); margin: 0; }
-.qp-signup-done > * { margin: 0; }
-.qp-signup-title {
+.qp-signup-done {
   align-self: flex-start; /* as wide as the words, so the stamp never pushes past a phone's edge */
+  display: flex; align-items: center; min-height: 38px; margin: 0;
   font: 500 16px/28px var(--font-display); font-feature-settings: "kern", "calt", "case";
   color: var(--fg); outline: none;
 }
-.qp-signup-done > p:not(.qp-signup-title) { font: 400 16px/28px var(--font-sans); color: var(--text-color); }
-.qp-signup-done strong { font-weight: 500; color: var(--fg); }
 @media (prefers-reduced-motion: no-preference) {
-  .qp-signup-title { transform-origin: 0 70%; animation: qp-stamp 440ms cubic-bezier(.2, .9, .25, 1) both; }
-  .qp-signup-done > p:not(.qp-signup-title) { animation: qp-enter var(--enter) 260ms both; }
-  .qp-signup-done > p:not(.qp-signup-title) ~ p { animation-delay: calc(260ms + var(--stagger-step)); }
+  .qp-signup-done { transform-origin: 0 50%; animation: qp-stamp 440ms cubic-bezier(.2, .9, .25, 1) both; }
 }
 /* Stamped: lands big and tilted, overshoots a hair, settles. */
 @keyframes qp-stamp {

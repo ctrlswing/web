@@ -1,6 +1,7 @@
 "use client";
 
-import { useEffect, useRef, useState, type CSSProperties, type FormEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent, type MouseEvent } from "react";
+import Link from "next/link";
 import { Notice } from "./Notice";
 
 type State = "idle" | "sending" | "done" | "error";
@@ -13,66 +14,51 @@ const serverMessages: Record<string, string> = {
   "rate-limited": "Too many attempts. Try again in a few minutes.",
 };
 
-type Piece = { char: string; tone: string; x: number; y: number; r: number; d: number };
-
-// Typed confetti (Quiet Page Signup): 16 + and × characters burst from the key once.
-// `left` and `right` are the room (px) from the key's centre to the viewport edges, so no
-// piece ever drifts off screen and makes the page scroll sideways on a phone.
-function burst(left: number, right: number): Piece[] {
-  return Array.from({ length: 16 }, (_, i) => {
-    const angle = ((20 + Math.random() * 140) * Math.PI) / 180;
-    const dist = 40 + Math.random() * 50;
-    return {
-      char: i % 2 ? "×" : "+",
-      tone: i % 3 === 0 ? "qp-confetti-link" : i % 5 === 1 ? "qp-confetti-fg" : "",
-      x: Math.round(Math.max(-left / 1.25, Math.min(right / 1.25, Math.cos(angle) * dist))),
-      y: Math.round(-Math.sin(angle) * dist),
-      r: Math.round(Math.random() * 360 - 180),
-      d: Math.round(Math.random() * 60),
-    };
-  });
-}
+type Latest = { title: string; href: string };
 
 // Posts to the self-hosted /api/subscribe endpoint (Kit). Works without JavaScript too:
 // the plain form POST redirects back to /#newsletter with ?subscribed=1 or ?subscribe=<error>.
-export function SubscribeForm({ line, status }: { line: string; status?: string }) {
+// On success the form gives way to the Quiet Page Signup confirmation: "You’re in." stamped
+// in at 32px, the address it went to (with a way to change it), and the newest post.
+export function SubscribeForm({ line, status, latest }: { line: string; status?: string; latest?: Latest }) {
   const initial: State = status === "subscribed" ? "done" : status && serverMessages[status] ? "error" : "idle";
   const [state, setState] = useState<State>(initial);
   const [message, setMessage] = useState(status ? serverMessages[status] ?? "" : "");
-  const [confetti, setConfetti] = useState<{ left: number; top: number; pieces: Piece[] } | null>(null);
-  const formRef = useRef<HTMLFormElement>(null);
-  const keyRef = useRef<HTMLButtonElement>(null);
+  const [email, setEmail] = useState("");
+  const [moved, setMoved] = useState(false);
+  const titleRef = useRef<HTMLParagraphElement>(null);
+  const inputRef = useRef<HTMLInputElement>(null);
 
+  const doneAt = useRef(0);
+
+  // After an action, put focus where the answer is: on "You’re in.", or back in the field.
+  // preventScroll: the answer appears right where they were, and the stamp starts oversized,
+  // which would otherwise make the browser scroll to "reveal" it.
   useEffect(() => {
-    if (!confetti) return;
-    const t = window.setTimeout(() => setConfetti(null), 1000);
-    return () => window.clearTimeout(t);
-  }, [confetti]);
+    if (!moved) return;
+    if (state === "done") titleRef.current?.focus({ preventScroll: true });
+    if (state === "idle") {
+      inputRef.current?.focus({ preventScroll: true });
+      inputRef.current?.select();
+    }
+  }, [state, moved]);
 
   async function onSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
-    const email = String(new FormData(e.currentTarget).get("email") || "");
+    const value = String(new FormData(e.currentTarget).get("email") || "").trim();
     setState("sending");
     setMessage("");
     try {
       const res = await fetch("/api/subscribe", {
         method: "POST",
         headers: { "content-type": "application/json", accept: "application/json" },
-        body: JSON.stringify({ email }),
+        body: JSON.stringify({ email: value }),
       });
       const data = await res.json().catch(() => ({}));
       if (!res.ok) throw new Error(data.error || "Something went wrong. Try again shortly.");
-      const key = keyRef.current?.getBoundingClientRect();
-      const form = formRef.current?.getBoundingClientRect();
-      if (key && form && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-        const cx = key.left + key.width / 2;
-        const room = (edge: number) => Math.max(0, edge - 12);
-        setConfetti({
-          left: cx - form.left,
-          top: key.top - form.top + key.height / 2,
-          pieces: burst(room(cx), room(document.documentElement.clientWidth - cx)),
-        });
-      }
+      setEmail(value);
+      setMoved(true);
+      doneAt.current = Date.now();
       setState("done");
     } catch (err) {
       setState("error");
@@ -80,46 +66,60 @@ export function SubscribeForm({ line, status }: { line: string; status?: string 
     }
   }
 
-  return (
-    <form ref={formRef} className="qp-signup" action="/api/subscribe" method="post" onSubmit={onSubmit}>
-      <label htmlFor="cs-email">{line}</label>
-      {state === "done" ? (
-        <p className="qp-signup-done" role="status">
+  function changeAddress(e: MouseEvent<HTMLAnchorElement>) {
+    e.preventDefault();
+    // "Change it" lands right under where Subscribe was: ignore the second click of a double-click.
+    if (Date.now() - doneAt.current < 800) return;
+    setMoved(true);
+    setState("idle");
+  }
+
+  if (state === "done") {
+    return (
+      <div className="qp-signup-done" role="status">
+        <p ref={titleRef} className="qp-signup-title" tabIndex={-1}>
           You’re in.
         </p>
-      ) : (
-        <>
-          <div className="qp-signup-row">
-            <input
-              id="cs-email"
-              className="qp-input"
-              type="email"
-              name="email"
-              required
-              autoComplete="email"
-              placeholder="you@example.com"
-              disabled={state === "sending"}
-            />
-            <button ref={keyRef} className="qp-button" type="submit" disabled={state === "sending"}>
-              {state === "sending" ? "Sending" : "Subscribe"}
-            </button>
-          </div>
-          {state === "error" && message && <Notice>{message}</Notice>}
-        </>
-      )}
-      {confetti && (
-        <div className="qp-confetti" aria-hidden="true" style={{ left: confetti.left, top: confetti.top }}>
-          {confetti.pieces.map((p, i) => (
-            <span
-              key={i}
-              className={p.tone || undefined}
-              style={{ "--x": `${p.x}px`, "--y": `${p.y}px`, "--r": `${p.r}deg`, "--d": `${p.d}ms` } as CSSProperties}
-            >
-              {p.char}
-            </span>
-          ))}
-        </div>
-      )}
+        {email ? (
+          <p>
+            The next note goes to <strong>{email}</strong>.{" "}
+            <a href="#newsletter" onClick={changeAddress}>
+              Change it
+            </a>
+          </p>
+        ) : (
+          <p>The next note lands in your inbox.</p>
+        )}
+        {latest && (
+          <p>
+            While you wait, read <Link href={latest.href}>{latest.title}</Link>.
+          </p>
+        )}
+      </div>
+    );
+  }
+
+  return (
+    <form className="qp-signup" action="/api/subscribe" method="post" onSubmit={onSubmit}>
+      <label htmlFor="cs-email">{line}</label>
+      <div className="qp-signup-row">
+        <input
+          ref={inputRef}
+          id="cs-email"
+          className="qp-input"
+          type="email"
+          name="email"
+          required
+          autoComplete="email"
+          placeholder="you@example.com"
+          defaultValue={email}
+          disabled={state === "sending"}
+        />
+        <button className="qp-button" type="submit" disabled={state === "sending"}>
+          {state === "sending" ? "Sending" : "Subscribe"}
+        </button>
+      </div>
+      {state === "error" && message && <Notice>{message}</Notice>}
     </form>
   );
 }

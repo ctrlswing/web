@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Page } from "@/components/Page";
+import { pageMetadata } from "@/lib/meta";
 import { formatDate, getPost, posts } from "@/lib/posts";
 
 type Props = { params: Promise<{ slug: string }> };
@@ -10,7 +11,7 @@ export const generateStaticParams = () => posts.map((p) => ({ slug: p.slug }));
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const post = getPost((await params).slug);
-  return post ? { title: post.title } : {};
+  return post ? pageMetadata({ title: post.title }) : {};
 }
 
 export default async function PostPage({ params }: Props) {

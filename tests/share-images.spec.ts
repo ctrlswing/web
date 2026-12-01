@@ -32,3 +32,15 @@ test("og:image and twitter:image meta tags point at a valid image of the declare
     expect(res.headers()["content-type"]).toBe(type);
   }
 });
+
+test("shared links show the page title alone, and every page has a share picture", async ({ page }) => {
+  for (const path of ["/", "/about", "/work", "/work/thanks", "/privacy", "/terms", `/posts/${posts[0]}`]) {
+    await page.goto(path);
+    const og = await page.locator('meta[property="og:title"]').getAttribute("content");
+    const tw = await page.locator('meta[name="twitter:title"]').getAttribute("content");
+    expect(og, path).toBeTruthy();
+    expect(og, path).not.toContain(" · ");
+    expect(tw, path).toBe(og);
+    expect(await page.locator('meta[property="og:image"]').count(), path).toBe(1);
+  }
+});

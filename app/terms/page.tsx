@@ -1,9 +1,10 @@
 import type { Metadata } from "next";
+import { pageMetadata } from "@/lib/meta";
 import { DocHeader } from "@/components/DocHeader";
 import { Page } from "@/components/Page";
 import { site } from "@/lib/site";
 
-export const metadata: Metadata = { title: "Terms" };
+export const metadata: Metadata = pageMetadata({ title: "Terms", share: "home" });
 
 export default function Terms() {
   return (

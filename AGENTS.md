@@ -28,7 +28,7 @@ npm test         # Playwright smoke tests (first time on a machine: npx playwrig
 | `app/work/thanks/page.tsx` | After payment (Stripe `success_url`). Not indexed. |
 | `app/privacy/page.tsx`, `app/terms/page.tsx` | Legal pages. Update the `updated` date in `DocHeader` whenever the text changes. |
 | `app/posts/[slug]/page.tsx` | Post template: title, date, body. |
-| `components/` | `Page` (page shell), `Nav`, `Footer`, `EdgeBlur`, `Notice`, `DocHeader`, `Media` (`Figure`, `Video`, `Audio`), `SubscribeForm` (Signup, with typed confetti on success). |
+| `components/` | `Page` (page shell), `Nav`, `Footer`, `EdgeBlur`, `Notice`, `DocHeader`, `Media` (`Figure`, `Video`, `Audio`), `SubscribeForm` (Signup: "You’re in." stamped in, the address it went to, the newest post), `KeySounds` (makes keys click; mounted once in `app/layout.tsx`). |
 | `app/api/subscribe/route.ts` | Newsletter signup through Kit (`KIT_*` env). No double opt-in. |
 | `app/api/checkout/route.ts`, `app/api/webhooks/stripe/route.ts` | Stripe Checkout for the Working Session and its webhook (`STRIPE_*` env). |
 | `lib/share-image.tsx`, `lib/og-art/`, `lib/og-fonts/` | Share images (design system ShareImage): a painting with the title centered, re-encoded to JPEG (quality 82, via `sharp`) so each stays under 300KB. `app/opengraph-image.tsx` (home), `app/work/…`, `app/posts/[slug]/…`. Paintings come from the design system's Share art group. |
@@ -36,6 +36,8 @@ npm test         # Playwright smoke tests (first time on a machine: npx playwrig
 | `.env.example` | Every environment variable the site reads (Kit, Stripe, site URL). Real values live in `.env.local` and in Vercel, never in git. |
 | `app/styles/tokens.css` | **Generated** from the design system's `tokens.json`. Never edit by hand. |
 | `app/styles/quiet-page.css` | **Copied** unchanged from the design system's `components/bundle.css`. Never edit by hand. |
+| `lib/quiet-page.js` | **Copied** unchanged from the design system's `components/bundle.js` (the key click). Never edit by hand. |
+| `lib/meta.ts`, `lib/share-meta.ts` | `pageMetadata()`: every page's metadata goes through it, so link cards show the page title alone and pages without their own share picture borrow the right one. |
 | `app/styles/site.css` | The few site-only styles. Tokens only, no raw colors or sizes. |
 | `scripts/tokens-to-css.mjs` | Regenerates `tokens.css`: `node scripts/tokens-to-css.mjs path/to/tokens.json`. |
 
@@ -43,7 +45,7 @@ npm test         # Playwright smoke tests (first time on a machine: npx playwrig
 
 Quiet Page lives at https://claude.ai/artifact/5SGeJLLipFSNRDT4S1zVEE (Jackson's account). Its `README.md` is the brand book; each component has its own `README.md` and preview.
 
-- **A change to how anything looks or behaves starts in the design system**, not in this repo. Update the system (its `tokens.json`, `components/bundle.css`, and the docs that describe the change), then bring it here: copy `bundle.css` over `app/styles/quiet-page.css`, and run the token script if tokens changed.
+- **A change to how anything looks or behaves starts in the design system**, not in this repo. Update the system (its `tokens.json`, `components/bundle.css`, and the docs that describe the change), then bring it here: copy `bundle.css` over `app/styles/quiet-page.css` and `bundle.js` over `lib/quiet-page.js`, and run the token script if tokens changed.
 - If you can't reach the design system, don't patch `quiet-page.css` or `tokens.css`. Say what needs to change in the system and stop.
 - `site.css` is only for things the system genuinely doesn't cover (the subscribe form row, media placeholders). If a rule there would be useful on any Quiet Page site, it belongs in the system.
 
@@ -58,10 +60,10 @@ Quiet Page lives at https://claude.ai/artifact/5SGeJLLipFSNRDT4S1zVEE (Jackson's
 - **Footer** is Privacy and Terms only, no rule above it.
 - **Edge blur** must end above the first line of content at every width, so nothing is blurred on load. Don't change its height, `page-top` or `nav-bar-height` without checking this.
 - **Status in words.** After an action (checkout canceled, signup failed) show a `Notice` above the thing it's about; never color or icons.
-- **Signup** confirms with "You’re in." (never guess a name from the email) while a burst of typed confetti (+ and ×) leaves the Subscribe key once. It's the system's one moment of play; don't add others. The field is 38px so it shares a top and bottom with the key and its edge.
+- **Signup** follows the standard pattern, with conviction: on success the form gives way, in place, to "You’re in." stamped in at 32px (the system's one exception to one size, and its one moment of play; don't add others), then the address it went to with "Change it", then the newest post. Focus moves to "You’re in.". Never guess a name from the email. The field is 38px so it shares a top and bottom with the key and its edge.
 - **FAQ** uses `<details class="qp-disclosure">` inside `.qp-disclosures`: accordion rows with no rules between them (spacing alone separates the questions), a typed + / −, closed by default. Questions are never link-colored.
-- **Buttons are keys** (`qp-button`): gray, with a 2px edge that lifts on hover and presses flat. Never colored.
-- **Share images** are the painting plus the title only, and the title must pass 3:1 over the brightest part of the painting behind it.
+- **Buttons are keys** (`qp-button`): gray, with a 2px edge that lifts on hover and presses flat, and a short synthesized keyboard click when pressed (never on hover or load). Never colored.
+- **Share images** are the painting plus the title only, and the title must pass 3:1 over the brightest part of the painting behind it. The card's text title is the page title alone ("Work with me", not "Work with me · Jackson"): use `pageMetadata()` for every page.
 - **Retired, don't bring back:** Signal (hashed colors, plates, readouts), arrow icons, the footer motto/year/plate, the italic back link.
 - **Two typefaces, both self-hosted** in `public/fonts`: Quiet Grotesk (the custom text face) and Inter (headings, labels, dates, controls). Nothing loads from Google or any other server. Emphasis (`<em>`) is Quiet Grotesk Medium, never italic; there is no italic or serif.
 - Text fields show focus with their border, not a ring, and stay at 16px (smaller makes iOS zoom).

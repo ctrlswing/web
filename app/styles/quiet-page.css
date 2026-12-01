@@ -60,6 +60,7 @@
 /* ---------- Prose ---------- */
 .qp-prose { width: 100%; max-width: var(--content-width); color: var(--text-color); }
 .qp-prose > * { margin: 0; }
+.qp-prose :where(h1, h2, h3, h4), .qp-heading { margin: 0; }
 .qp-prose > :not(:last-child) { margin-bottom: var(--prose-gap); }
 .qp-prose > :where(h1, h2, h3, h4) { margin-top: var(--heading-gap); margin-bottom: var(--prose-gap); }
 .qp-prose > :first-child { margin-top: 0; }
@@ -68,7 +69,6 @@
   font: 500 16px/28px var(--font-display);
   font-feature-settings: "kern", "calt", "case";
   color: var(--fg);
-  margin: 0;
   text-wrap: balance;
 }
 /* Emphasis is weight, not a second typeface: Quiet Grotesk Medium in fg. No italics anywhere. */
@@ -186,33 +186,35 @@
 
 /* ---------- Signup: one line, one field, one button ----------
    The field is 38px: the key's 36px face plus its 2px edge, so field and key share a top
-   and a bottom. On success the row gives way to "You're in." and a burst of typed
-   confetti leaves the key (the consumer's script places it; see Signup README). */
-.qp-signup { position: relative; display: flex; flex-direction: column; gap: var(--gap-2x); margin: 0; }
+   and a bottom. On success the whole form gives way to a confirmation (see Signup README):
+   "You're in." stamped in at 32px, the system's one exception to one size and its one
+   moment of play; then where the next note goes, and something to read meanwhile. */
+.qp-signup { display: flex; flex-direction: column; gap: var(--gap-2x); margin: 0; }
 .qp-signup > label { color: var(--text-color); }
 .qp-signup-row { display: flex; align-items: flex-start; gap: var(--gap); max-width: 420px; }
 .qp-signup .qp-input { height: 38px; padding: 0 12px; }
 .qp-signup .qp-button { flex: none; }
-.qp-signup-done { display: flex; align-items: center; min-height: 38px; margin: 0; font: 500 16px/28px var(--font-sans); color: var(--fg); }
-/* Typed confetti: + and × characters (never icons) burst from the key's centre, arc out
-   and fall away in 800ms, once. .qp-confetti sits at the key's centre; each piece gets
-   --x and --y (where it peaks), --r (spin) and --d (delay). Link blue, fg and mono11 only.
-   Hidden from screen readers; gone under reduced motion. */
-.qp-confetti { position: absolute; width: 0; height: 0; pointer-events: none; z-index: 1; }
-.qp-confetti > span {
-  position: absolute; left: 0; top: 0; translate: -50% -50%;
-  font: 500 16px/1 var(--font-display); color: var(--mono11);
-  animation: qp-confetti 800ms cubic-bezier(.2, .7, .3, 1) var(--d, 0ms) both;
+.qp-signup-done { display: flex; flex-direction: column; gap: var(--gap); margin: 0; }
+.qp-signup-done > * { margin: 0; }
+.qp-signup-title {
+  align-self: flex-start; /* as wide as the words, so the stamp never pushes past a phone's edge */
+  font: 500 32px/36px var(--font-display); font-feature-settings: "kern", "calt", "case";
+  letter-spacing: -0.01em; color: var(--fg); outline: none;
 }
-.qp-confetti > .qp-confetti-link { color: var(--link); }
-.qp-confetti > .qp-confetti-fg { color: var(--fg); }
-@keyframes qp-confetti {
-  0% { transform: translate(0, 0) rotate(0deg) scale(.4); opacity: 0; }
-  12% { opacity: 1; }
-  55% { transform: translate(var(--x), var(--y)) rotate(var(--r)) scale(1); opacity: 1; }
-  100% { transform: translate(calc(var(--x) * 1.25), calc(var(--y) + 48px)) rotate(calc(var(--r) * 2)) scale(.9); opacity: 0; }
+.qp-signup-done > p:not(.qp-signup-title) { font: 400 16px/28px var(--font-sans); color: var(--text-color); }
+.qp-signup-done strong { font-weight: 500; color: var(--fg); }
+@media (prefers-reduced-motion: no-preference) {
+  .qp-signup-title { transform-origin: 0 70%; animation: qp-stamp 440ms cubic-bezier(.2, .9, .25, 1) both; }
+  .qp-signup-done > p:not(.qp-signup-title) { animation: qp-enter var(--enter) 260ms both; }
+  .qp-signup-done > p:not(.qp-signup-title) ~ p { animation-delay: calc(260ms + var(--stagger-step)); }
 }
-@media (prefers-reduced-motion: reduce) { .qp-confetti { display: none; } }
+/* Stamped: lands big and tilted, overshoots a hair, settles. */
+@keyframes qp-stamp {
+  0% { opacity: 0; transform: scale(1.8) rotate(-6deg); }
+  45% { opacity: 1; transform: scale(.94) rotate(1deg); }
+  70% { transform: scale(1.03) rotate(-.4deg); }
+  100% { opacity: 1; transform: none; }
+}
 
 /* ---------- Sidenote ---------- */
 .qp-sidenote { font: 400 14px/22px var(--font-sans); color: var(--mono9); margin-top: 3px; }

@@ -1,9 +1,10 @@
 import type { Metadata } from "next";
+import { pageMetadata } from "@/lib/meta";
 import { DocHeader } from "@/components/DocHeader";
 import { Page } from "@/components/Page";
 import { site } from "@/lib/site";
 
-export const metadata: Metadata = { title: "Privacy" };
+export const metadata: Metadata = pageMetadata({ title: "Privacy", share: "home" });
 
 export default function Privacy() {
   const email = <a href={`mailto:${site.email}`}>{site.email}</a>;

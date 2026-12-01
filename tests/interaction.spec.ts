@@ -42,3 +42,18 @@ for (const [name, viewport] of [
     await context.close();
   });
 }
+
+test("subscribing shows the confirmation in place, with the address and the newest post", async ({ page }) => {
+  await page.route("**/api/subscribe", (r) => r.fulfill({ status: 200, contentType: "application/json", body: '{"ok":true}' }));
+  await page.goto("/#newsletter");
+  await page.fill("#cs-email", "reader@example.com");
+  await page.click(".qp-signup .qp-button");
+  const done = page.locator(".qp-signup-done");
+  await expect(done.locator(".qp-signup-title")).toHaveText("You’re in.");
+  await expect(done.locator(".qp-signup-title")).toBeFocused();
+  await expect(done.locator("strong")).toHaveText("reader@example.com");
+  await expect(done.locator(`a[href^="/posts/"]`)).toHaveCount(1);
+  await done.getByRole("link", { name: "Change it" }).click();
+  await expect(page.locator("#cs-email")).toHaveValue("reader@example.com");
+  await expect(page.locator("#cs-email")).toBeFocused();
+});

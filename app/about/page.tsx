@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
+import { pageMetadata } from "@/lib/meta";
 import { Page } from "@/components/Page";
 
-export const metadata: Metadata = { title: "About" };
+export const metadata: Metadata = pageMetadata({ title: "About", share: "home" });
 
 export default function About() {
   return (

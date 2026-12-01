@@ -1,12 +1,13 @@
 import type { Metadata } from "next";
 import { Notice } from "@/components/Notice";
 import { Page } from "@/components/Page";
+import { pageMetadata } from "@/lib/meta";
 import { site } from "@/lib/site";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMetadata({
   title: "Work with me",
   description: "I help small ecommerce teams automate their recurring Google and Bing Search and Shopping busywork with AI agents.",
-};
+});
 
 type Props = { searchParams: Promise<{ canceled?: string; checkout?: string }> };
 

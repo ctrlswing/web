@@ -1,9 +1,10 @@
 import type { Metadata } from "next";
+import { pageMetadata } from "@/lib/meta";
 import { Page } from "@/components/Page";
 import { site } from "@/lib/site";
 
 // Where Stripe sends people after paying (unless STRIPE_SUCCESS_URL points straight at Cal.com).
-export const metadata: Metadata = { title: "You are booked", robots: { index: false, follow: false } };
+export const metadata: Metadata = pageMetadata({ title: "You are booked", share: "work", robots: { index: false, follow: false } });
 
 export default function Thanks() {
   const email = <a href={`mailto:${site.email}`}>{site.email}</a>;

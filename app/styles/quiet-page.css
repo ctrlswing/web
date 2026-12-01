@@ -187,8 +187,8 @@
 /* ---------- Signup: one line, one field, one button ----------
    The field is 38px: the key's 36px face plus its 2px edge, so field and key share a top
    and a bottom. On success the whole form gives way to a confirmation (see Signup README):
-   "You're in." stamped in at 32px, the system's one exception to one size and its one
-   moment of play; then where the next note goes, and something to read meanwhile. */
+   "You're in." stamped in (the system's one moment of play), then where the next note
+   goes, and something to read meanwhile. Same 16px as everything else. */
 .qp-signup { display: flex; flex-direction: column; gap: var(--gap-2x); margin: 0; }
 .qp-signup > label { color: var(--text-color); }
 .qp-signup-row { display: flex; align-items: flex-start; gap: var(--gap); max-width: 420px; }
@@ -198,8 +198,8 @@
 .qp-signup-done > * { margin: 0; }
 .qp-signup-title {
   align-self: flex-start; /* as wide as the words, so the stamp never pushes past a phone's edge */
-  font: 500 32px/36px var(--font-display); font-feature-settings: "kern", "calt", "case";
-  letter-spacing: -0.01em; color: var(--fg); outline: none;
+  font: 500 16px/28px var(--font-display); font-feature-settings: "kern", "calt", "case";
+  color: var(--fg); outline: none;
 }
 .qp-signup-done > p:not(.qp-signup-title) { font: 400 16px/28px var(--font-sans); color: var(--text-color); }
 .qp-signup-done strong { font-weight: 500; color: var(--fg); }

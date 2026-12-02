@@ -17,7 +17,8 @@ for (const path of images) {
 }
 
 test("og:image and twitter:image meta tags point at a valid image of the declared type", async ({ page, request }) => {
-  for (const path of ["/", "/work", `/posts/${posts[0]}`]) {
+  const paths = ["/", "/work", ...(posts[0] ? [`/posts/${posts[0]}`] : [])];
+  for (const path of paths) {
     await page.goto(path);
     const og = await page.locator('meta[property="og:image"]').getAttribute("content");
     const type = await page.locator('meta[property="og:image:type"]').getAttribute("content");
@@ -34,7 +35,8 @@ test("og:image and twitter:image meta tags point at a valid image of the declare
 });
 
 test("shared links show the page title alone, and every page has a share picture", async ({ page }) => {
-  for (const path of ["/", "/about", "/work", "/work/thanks", "/privacy", "/terms", `/posts/${posts[0]}`]) {
+  const paths = ["/", "/about", "/work", "/work/thanks", "/privacy", "/terms", ...(posts[0] ? [`/posts/${posts[0]}`] : [])];
+  for (const path of paths) {
     await page.goto(path);
     const og = await page.locator('meta[property="og:title"]').getAttribute("content");
     const tw = await page.locator('meta[name="twitter:title"]').getAttribute("content");

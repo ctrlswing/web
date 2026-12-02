@@ -35,7 +35,7 @@ export function GET() {
     `    <description>${escapeXml(site.description)}</description>`,
     `    <atom:link href="${escapeXml(`${site.url}/rss.xml`)}" rel="self" type="application/rss+xml" />`,
     "    <language>en-us</language>",
-    items,
+    ...(items ? [items] : []),
     "  </channel>",
     "</rss>",
     "",

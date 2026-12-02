@@ -21,7 +21,7 @@ npm test         # Playwright smoke tests (first time on a machine: npx playwrig
 | Path | What |
 | --- | --- |
 | `lib/site.ts` | Site-wide copy and settings: name, link row, Now items, newsletter line, `bookingUrl` (Cal.com link shown on `/work/thanks`; empty until it exists). |
-| `lib/posts.tsx` | Posts (title, date, body). The current posts are **samples**. |
+| `lib/posts.tsx` | Posts (title, date, body). Currently empty until the first real post is added. |
 | `app/page.tsx` | Home: rail sections (intro, Now, Newsletter, Posts). |
 | `app/about/page.tsx` | About. |
 | `app/work/page.tsx` | Work with me: the $350 Working Session, checkout button, examples, FAQ. Shows a Notice when checkout sends people back (`?canceled=1`, `?checkout=…`, anchored to `#book`). |
@@ -94,5 +94,5 @@ Quiet Page lives at https://claude.ai/artifact/5SGeJLLipFSNRDT4S1zVEE (Jackson's
 
 ## Still open
 
-- Replace the sample posts in `lib/posts.tsx`.
+- Publish the first real post in `lib/posts.tsx`.
 - Have the Privacy and Terms text reviewed.

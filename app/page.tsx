@@ -26,6 +26,7 @@ type Props = { searchParams: Promise<{ subscribed?: string; subscribe?: string }
 export default async function Home({ searchParams }: Props) {
   const q = await searchParams;
   const signupStatus = q.subscribed ? "subscribed" : q.subscribe;
+  const postGroups = postsByYear();
   return (
     <Page>
       <div className="qp-sections">
@@ -56,20 +57,22 @@ export default async function Home({ searchParams }: Props) {
           <SubscribeForm line={subscribeLine} status={signupStatus} />
         </Section>
 
-        <Section id="posts" label="Posts">
-          {postsByYear().map(([year, list]) => (
-            <div className="qp-year-group" key={year}>
-              <h3 className="qp-year-label">{year}</h3>
-              <ul className="qp-items">
-                {list.map((p) => (
-                  <li key={p.slug}>
-                    <Link href={`/posts/${p.slug}`}>{p.title}</Link>
-                  </li>
-                ))}
-              </ul>
-            </div>
-          ))}
-        </Section>
+        {postGroups.length > 0 && (
+          <Section id="posts" label="Posts">
+            {postGroups.map(([year, list]) => (
+              <div className="qp-year-group" key={year}>
+                <h3 className="qp-year-label">{year}</h3>
+                <ul className="qp-items">
+                  {list.map((p) => (
+                    <li key={p.slug}>
+                      <Link href={`/posts/${p.slug}`}>{p.title}</Link>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            ))}
+          </Section>
+        )}
       </div>
     </Page>
   );

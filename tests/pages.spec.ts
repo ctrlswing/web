@@ -16,7 +16,7 @@ for (const path of pages) {
 const routes: { path: string; type: RegExp; body: RegExp }[] = [
   { path: "/sitemap.xml", type: /xml/, body: /<urlset[\s\S]*<loc>/ },
   { path: "/robots.txt", type: /text\/plain/, body: /User-agent/i },
-  { path: "/rss.xml", type: /xml/, body: /<rss[\s\S]*<item>/ },
+  { path: "/rss.xml", type: /xml/, body: posts.length > 0 ? /<rss[\s\S]*<item>/ : /<rss[\s\S]*<channel>/ },
   { path: "/llms.txt", type: /text\/plain/, body: /^# /m },
 ];
 

@@ -46,7 +46,7 @@ for (const [name, viewport] of [
 test("subscribing replaces the field with “You’re in.” in place, and nothing below moves", async ({ page }) => {
   await page.route("**/api/subscribe", (r) => r.fulfill({ status: 200, contentType: "application/json", body: '{"ok":true}' }));
   await page.goto("/#newsletter");
-  const below = () => page.locator("#posts").evaluate((el) => el.getBoundingClientRect().top + window.scrollY);
+  const below = () => page.locator("#posts, footer").first().evaluate((el) => el.getBoundingClientRect().top + window.scrollY);
   // Let the page finish entering (sections rise 10px as they fade in) before measuring.
   await page.evaluate(() => Promise.all(document.getAnimations().map((a) => a.finished)));
   const before = await below();

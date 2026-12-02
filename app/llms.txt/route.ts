@@ -2,6 +2,7 @@ import { sortedPosts } from "@/lib/posts";
 import { now, profileLinks, site } from "@/lib/site";
 
 export function GET() {
+  const publishedPosts = sortedPosts();
   const lines = [
     `# ${site.name} (${site.author})`,
     "",
@@ -25,10 +26,9 @@ export function GET() {
     "",
     "- @ctrlswing/google-ads-mcp (npm & Official MCP Registry `io.github.ctrlswing/google-ads-mcp`): Google Ads GAQL querying, multi-MCC routing, and dry-run safe mutations.",
     "- @ctrlswing/bing-ads-mcp (npm & Official MCP Registry `io.github.ctrlswing/bing-ads-mcp`): Microsoft Advertising campaigns, Shopping mutations, reporting, and Merchant Center feeds.",
-    "",
-    "## Posts",
-    "",
-    ...sortedPosts().map((p) => `- [${p.title}](${site.url}/posts/${p.slug}) (${p.date})`),
+    ...(publishedPosts.length > 0
+      ? ["", "## Posts", "", ...publishedPosts.map((p) => `- [${p.title}](${site.url}/posts/${p.slug}) (${p.date})`)]
+      : []),
     "",
   ];
 

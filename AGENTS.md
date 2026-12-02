@@ -28,7 +28,7 @@ npm test         # Playwright smoke tests (first time on a machine: npx playwrig
 | `app/work/thanks/page.tsx` | After payment (Stripe `success_url`). Not indexed. |
 | `app/privacy/page.tsx`, `app/terms/page.tsx` | Legal pages. Update the `updated` date in `DocHeader` whenever the text changes. |
 | `app/posts/[slug]/page.tsx` | Post template: title, date, body. |
-| `components/` | `Page` (page shell), `Nav`, `Footer`, `EdgeBlur`, `Notice`, `DocHeader`, `Media` (`Figure`, `Video`, `Audio`), `SubscribeForm` (Signup: "You’re in." stamped in where the field was), `KeySounds` (makes keys click; mounted once in `app/layout.tsx`). |
+| `components/` | `Page` (page shell), `Nav`, `Footer`, `EdgeBlur`, `Notice`, `DocHeader`, `Media` (`Figure`, `Video`, `Audio`), `SubscribeForm` (Signup: "You’re in." stamped in where the field was), `KeySounds` (makes keys click; mounted once in `app/layout.tsx`), `Analytics` (Vercel Web Analytics wrapper that strips Stripe `session_id` query params; mounted once in `app/layout.tsx`). |
 | `app/api/subscribe/route.ts` | Newsletter signup through Kit (`KIT_*` env). No double opt-in. |
 | `app/api/checkout/route.ts`, `app/api/webhooks/stripe/route.ts` | Stripe Checkout for the Working Session and its webhook (`STRIPE_*` env). |
 | `lib/share-image.tsx`, `lib/og-art/`, `lib/og-fonts/` | Share images (design system ShareImage): a painting with the title centered, re-encoded to JPEG (quality 82, via `sharp`) so each stays under 300KB. `app/opengraph-image.tsx` (home), `app/work/…`, `app/posts/[slug]/…`. Paintings come from the design system's Share art group. |

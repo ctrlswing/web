@@ -58,3 +58,22 @@ test("subscribing replaces the field with “You’re in.” in place, and nothi
   await expect(page.locator(".qp-signup")).not.toContainText("reader@example.com");
   expect(await below()).toBe(before);
 });
+
+test("analytics mounts and strips Stripe session_id before sending events", async ({ page }) => {
+  await page.goto("/work/thanks?session_id=cs_test_123");
+  await expect(page.locator('head script[src="/_vercel/insights/script.js"]')).toHaveCount(1);
+  const redacted = await page.evaluate(() => {
+    const vaq = (window as unknown as { vaq?: [string, unknown?][] }).vaq ?? [];
+    const entry = vaq.find(([cmd]) => cmd === "beforeSend");
+    const beforeSend = entry?.[1] as ((e: { type: string; url: string }) => { type: string; url: string } | null) | undefined;
+    if (!beforeSend) return null;
+    return {
+      stripped: beforeSend({ type: "pageview", url: "https://ctrlswing.com/work/thanks?session_id=cs_test_123" })?.url,
+      preserved: beforeSend({ type: "pageview", url: "https://ctrlswing.com/work?canceled=1#book" })?.url,
+    };
+  });
+  expect(redacted).toEqual({
+    stripped: "https://ctrlswing.com/work/thanks",
+    preserved: "https://ctrlswing.com/work?canceled=1#book",
+  });
+});

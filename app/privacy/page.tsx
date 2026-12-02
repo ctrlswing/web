@@ -11,7 +11,7 @@ export default function Privacy() {
   return (
     <Page nav={null}>
       <article className="qp-prose">
-        <DocHeader title="Privacy" updated="2026-11-30" />
+        <DocHeader title="Privacy" updated="2026-12-02" />
         <p>This site is operated by Jackson (@ctrlswing) at ctrlswing.com.</p>
 
         <h2>What is collected</h2>
@@ -27,6 +27,10 @@ export default function Privacy() {
           <li>
             <strong>Hosting:</strong> The site runs on Vercel, which keeps request logs, including IP addresses, to run and
             protect the site. When you book a Working Session, your store URL is also written to those logs.
+          </li>
+          <li>
+            <strong>Analytics:</strong> The site uses Vercel Web Analytics to count page views and referrers. It does not use
+            cookies or track you across sites.
           </li>
           <li>
             <strong>Direct email:</strong> If you email {email}, I keep the message so I can reply and work with you.

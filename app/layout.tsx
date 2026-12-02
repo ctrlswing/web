@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
+import { Analytics } from "@/components/Analytics";
 import { KeySounds } from "@/components/KeySounds";
 import { site } from "@/lib/site";
 import "./styles/tokens.css";
@@ -23,6 +24,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
       <body>
         {children}
         <KeySounds />
+        <Analytics />
       </body>
     </html>
   );

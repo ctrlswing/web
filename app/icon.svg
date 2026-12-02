@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="32" height="32">
+  <title>ctrlswing · Through joint</title>
+  <desc>The Tenon cheek family mark with its square opening and projecting right shoulder.</desc>
+  <style>
+    svg { fill: #29272a }
+    @media (prefers-color-scheme: dark) {
+      svg { fill: #f8f6ee }
+    }
+  </style>
+  <path d="M10 29 44 12 68 24V45L90 56V70L55 88 10 66ZM24 41V57L42 66V50Z" fill-rule="evenodd"/>
+</svg>

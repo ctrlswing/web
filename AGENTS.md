@@ -6,40 +6,14 @@ Instructions for any agent working on this repo. Read all of it before changing 
 
 The personal site for Jackson (@ctrlswing), ctrlswing.com. Next.js App Router, TypeScript, no CSS framework. It is styled entirely by **Quiet Page**, Jackson's design system. Every visual decision here was made on purpose; if something looks like it's missing (an icon, an underline, a header), it was removed deliberately.
 
-## Commands
+## Files with rules
 
-```sh
-npm install
-npm run dev      # http://localhost:3000
-npm run build    # must pass before you finish
-npm start
-npm test         # Playwright smoke tests (first time on a machine: npx playwright install chromium)
-```
-
-## Where things live
-
-| Path | What |
-| --- | --- |
-| `lib/site.ts` | Site-wide copy and settings: name, link row, Now items, newsletter line, `bookingUrl` (Cal.com link shown on `/work/thanks`; empty until it exists). |
-| `lib/posts.tsx` | Posts (title, date, body). Currently empty until the first real post is added. |
-| `app/page.tsx` | Home: rail sections (intro, Now, Newsletter, Posts). |
-| `app/about/page.tsx` | About. |
-| `app/work/page.tsx` | Work with me: the $350 Working Session, checkout button, examples, FAQ. Shows a Notice when checkout sends people back (`?canceled=1`, `?checkout=…`, anchored to `#book`). |
-| `app/work/thanks/page.tsx` | After payment (Stripe `success_url`). Not indexed. |
-| `app/privacy/page.tsx`, `app/terms/page.tsx` | Legal pages. Update the `updated` date in `DocHeader` whenever the text changes. |
-| `app/posts/[slug]/page.tsx` | Post template: title, date, body. |
-| `components/` | `Page` (page shell), `Nav`, `Footer`, `EdgeBlur`, `Notice`, `DocHeader`, `Media` (`Figure`, `Video`, `Audio`), `SubscribeForm` (Signup: "You’re in." stamped in where the field was), `KeySounds` (makes keys click; mounted once in `app/layout.tsx`), `Analytics` (Vercel Web Analytics wrapper that strips Stripe `session_id` query params; mounted once in `app/layout.tsx`). |
-| `app/api/subscribe/route.ts` | Newsletter signup through Kit (`KIT_*` env). No double opt-in. |
-| `app/api/checkout/route.ts`, `app/api/webhooks/stripe/route.ts` | Stripe Checkout for the Working Session and its webhook (`STRIPE_*` env). |
-| `lib/share-image.tsx`, `lib/og-art/`, `lib/og-fonts/` | Share images (design system ShareImage): a painting with the title centered, re-encoded to JPEG (quality 82, via `sharp`) so each stays under 300KB. `app/opengraph-image.tsx` (home), `app/work/…`, `app/posts/[slug]/…`. Paintings come from the design system's Share art group. |
-| `app/sitemap.ts`, `app/robots.ts`, `app/rss.xml`, `app/llms.txt` | Feeds and crawler files. Add new public pages to the sitemap. |
-| `.env.example` | Every environment variable the site reads (Kit, Stripe, site URL). Real values live in `.env.local` and in Vercel, never in git. |
-| `app/styles/tokens.css` | **Generated** from the design system's `tokens.json`. Never edit by hand. |
-| `app/styles/quiet-page.css` | **Copied** unchanged from the design system's `components/bundle.css`. Never edit by hand. |
-| `lib/quiet-page.js` | **Copied** unchanged from the design system's `components/bundle.js` (the key click). Never edit by hand. |
-| `lib/meta.ts`, `lib/share-meta.ts` | `pageMetadata()`: every page's metadata goes through it, so link cards show the page title alone and pages without their own share picture borrow the right one. |
-| `app/styles/site.css` | The few site-only styles. Tokens only, no raw colors or sizes. |
-| `scripts/tokens-to-css.mjs` | Regenerates `tokens.css`: `node scripts/tokens-to-css.mjs path/to/tokens.json`. |
+- `app/styles/tokens.css` is generated from the design system's `tokens.json` (`node scripts/tokens-to-css.mjs path/to/tokens.json`). `app/styles/quiet-page.css` and `lib/quiet-page.js` are copied unchanged from its `components/bundle.css` and `bundle.js`. Never edit any of the three by hand.
+- `app/styles/site.css` holds the few site-only styles: tokens only, no raw colors or sizes.
+- Share images (`lib/share-image.tsx`) are re-encoded to JPEG (quality 82, via `sharp`) to stay under 300KB. Paintings come from the design system's Share art group.
+- Add new public pages to `app/sitemap.ts`.
+- When the Privacy or Terms text changes, update the `updated` date in its `DocHeader`.
+- `.env.example` names every variable the site reads. Real values live in `.env.local` and in Vercel, never in git.
 
 ## The design system is the source of truth
 

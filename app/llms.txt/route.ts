@@ -6,7 +6,7 @@ export function GET() {
   const lines = [
     `# ${site.name} (${site.author})`,
     "",
-    `> ${site.description} Most of it turns ads into sales. Focused on ecommerce Search and Shopping across Google Ads and Microsoft Advertising (Bing Ads).`,
+    `> ${site.description} Focused on ecommerce Search and Shopping across Google Ads and Microsoft Advertising (Bing Ads).`,
     "",
     "## Links",
     "",

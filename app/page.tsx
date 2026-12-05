@@ -31,10 +31,7 @@ export default async function Home({ searchParams }: Props) {
     <Page>
       <div className="qp-sections">
         <Section id="intro" label="Hi, I’m Jackson." heading="h1">
-          <p>
-            I build websites, software, and apps with AI. Most of it turns ads into sales. Some of it is for fun. Here&rsquo;s
-            where I write about it.
-          </p>
+          <p>I buy search ads for a living and build AI tools to help. Sometimes I write about it.</p>
           <p className="qp-link-row">
             {profileLinks.map((l) => (
               <A key={l.label} href={l.href}>{l.label}</A>

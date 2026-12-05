@@ -4,7 +4,7 @@ export const site = {
   url: "https://ctrlswing.com",
   author: "Jackson",
   email: "jackson@ctrlswing.com",
-  description: "I build websites, software, and apps with AI.",
+  description: "I buy search ads for a living and build AI tools to help.",
   // Cal.com link for booking a Working Session after checkout. Leave empty until it exists:
   // /work/thanks then asks people to reply with two times instead.
   bookingUrl: "https://cal.com/ctrlswing/working-session",
@@ -22,18 +22,13 @@ export type NowItem = { title: string; description: string; href: string };
 
 export const now: NowItem[] = [
   {
-    title: "Google Ads for agents",
-    description: "Safe queries and changes",
-    href: "https://github.com/ctrlswing/mcps/tree/main/google-ads",
+    title: "Google & Microsoft Ads MCPs",
+    description: "Read-only access to live ad accounts",
+    href: "https://github.com/ctrlswing/mcps",
   },
   {
-    title: "Bing Ads for agents",
-    description: "Campaigns and Merchant Center",
-    href: "https://github.com/ctrlswing/mcps/tree/main/bing-ads",
-  },
-  {
-    title: "Work with me",
-    description: "Automate your ad busywork",
+    title: "Search ads audit",
+    description: "How I’d fix and grow your ad accounts",
     href: "/work",
   },
 ];

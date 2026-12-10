@@ -35,7 +35,7 @@ test("og:image and twitter:image meta tags point at a valid image of the declare
 });
 
 test("shared links show the page title alone, and every page has a share picture", async ({ page }) => {
-  const paths = ["/", "/about", "/work", "/work/thanks", "/privacy", "/terms", ...(posts[0] ? [`/posts/${posts[0]}`] : [])];
+  const paths = ["/", "/about", "/work", "/work/thanks", "/work/intake", "/privacy", "/terms", ...(posts[0] ? [`/posts/${posts[0]}`] : [])];
   for (const path of paths) {
     await page.goto(path);
     const og = await page.locator('meta[property="og:title"]').getAttribute("content");

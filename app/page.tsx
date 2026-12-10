@@ -17,7 +17,13 @@ function Section({ id, label, heading = "h2", children }: { id: string; label: s
 }
 
 const A = ({ href, children }: { href: string; children: ReactNode }) =>
-  isExternal(href) || href.startsWith("mailto:") ? <a href={href}>{children}</a> : <Link href={href}>{children}</Link>;
+  isExternal(href) ? (
+    <a href={href} target="_blank" rel="noopener noreferrer">{children}</a>
+  ) : href.startsWith("mailto:") ? (
+    <a href={href}>{children}</a>
+  ) : (
+    <Link href={href}>{children}</Link>
+  );
 
 type Props = { searchParams: Promise<{ subscribed?: string; subscribe?: string }> };
 

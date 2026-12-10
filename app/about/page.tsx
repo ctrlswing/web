@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { pageMetadata } from "@/lib/meta";
 import { Page } from "@/components/Page";
 
@@ -9,20 +10,19 @@ export default function About() {
     <Page nav="about">
       <article className="qp-prose">
         <h1>About Jackson</h1>
-        <p>When I was 23, I learned to ride a bike. By 26, I was flying halfway across the world to bikepack Japan.</p>
-        <p>My love for learning started late, but now I can&rsquo;t get enough. Coding, mushrooms, and of course biking.</p>
+        <p>I buy search ads for a living and build AI tools to help me do it better.</p>
         <p>
-          Mushrooms got me into ecommerce. I started selling spores online with friends in college under the name Fungushead.
-          My business partner and I grew it well beyond what I&rsquo;d imagined.
+          For the past 7 years, I’ve managed ad accounts for everything from toilet cleaners to mushroom spores. Lately, my
+          time has gone into connecting that day-to-day craft with tools like Codex and Claude Code, trying to offload the
+          mechanical work without giving up judgment or control.
         </p>
+        <p>I started building these tools because it was fun. Turns out some are useful, too.</p>
         <p>
-          For 10 years, I&rsquo;ve focused on paid acquisition across Google, Bing, and Meta. I&rsquo;ve run offers for
-          everything from mushroom spores to toilet cleaners.
+          If something here sparks an idea you can take back to your own accounts, great. If you’d like me to look at your
+          Google or Microsoft Ads directly, you can <Link href="/work">see how I work here</Link>.
         </p>
-        <p>
-          After we sold Fungushead in 2026, I put that same energy into building AI tools and apps, mostly for paid acquisition
-          and sometimes just for fun.
-        </p>
+        <p>Either way, thanks for stopping by.</p>
+        <p>Jackson</p>
       </article>
     </Page>
   );

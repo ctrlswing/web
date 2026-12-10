@@ -13,3 +13,10 @@ html, body { margin: 0; background: var(--bg); }
   font: 400 14px/20px var(--font-sans); color: var(--mono11);
 }
 .qp-figure .cs-placeholder { display: flex; }
+
+/* Audit intake form: stacked fields using Quiet Page inputs and tokens. */
+.cs-form { display: flex; flex-direction: column; gap: var(--gap-3x); margin: 0; }
+.cs-field { display: flex; flex-direction: column; gap: var(--gap-s); }
+.cs-field > label { font-weight: 500; color: var(--fg); }
+.cs-field-hint { margin: 0; }
+.cs-field textarea.qp-input { resize: vertical; }

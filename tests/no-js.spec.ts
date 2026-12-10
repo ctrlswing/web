@@ -42,3 +42,27 @@ test("work: ?canceled=1 shows its notice", async ({ page }) => {
   await page.goto("/work?canceled=1#book");
   await expect(page.getByRole("status")).toContainText("Checkout canceled. Nothing was charged.");
 });
+
+test("intake: valid submission with no Resend key lands on unavailable notice", async ({ page }) => {
+  await page.goto("/work/intake");
+  await page.fill("#intake-name", "Alex");
+  await page.fill("#intake-email", "alex@example.com");
+  await page.fill("#intake-site", "https://example.com");
+  await page.fill("#intake-spend", "$10k/mo Google, $2k/mo Microsoft");
+  await page.fill("#intake-goal", "Cut wasted Shopping spend and hold 3x ROAS.");
+  await page.getByRole("button", { name: "Send intake" }).click();
+  await expect(page).toHaveURL(/\/work\/intake\?intake=unavailable#form$/);
+  await expect(page.getByRole("status")).toContainText("isn’t live yet");
+});
+
+test("intake: invalid email lands on the invalid notice", async ({ page }) => {
+  await page.goto("/work/intake");
+  await page.fill("#intake-name", "Alex");
+  await page.fill("#intake-email", "a@b");
+  await page.fill("#intake-site", "https://example.com");
+  await page.fill("#intake-spend", "$10k/mo");
+  await page.fill("#intake-goal", "Cut wasted spend.");
+  await page.getByRole("button", { name: "Send intake" }).click();
+  await expect(page).toHaveURL(/\/work\/intake\?intake=invalid#form$/);
+  await expect(page.getByRole("status")).toContainText("valid email address");
+});

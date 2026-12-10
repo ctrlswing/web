@@ -1,12 +1,12 @@
 import { NextResponse } from "next/server";
 import Stripe from "stripe";
+import { AUDIT_AMOUNT_CENTS, AUDIT_OFFER_ID } from "@/lib/audit";
 import { site } from "@/lib/site";
 
-// Creates a Stripe Checkout Session for a $350 Working Session.
+// Creates a Stripe Checkout Session for a $350 Search ads audit.
 // Works both as a plain HTML form POST (303 redirect to Stripe Checkout) and
 // via JSON fetch ({ url }).
 
-const WORKING_SESSION_AMOUNT_CENTS = 35000;
 const RATE_WINDOW_MS = 10 * 60 * 1000;
 const RATE_MAX_REQUESTS = 10;
 const rateBuckets = new Map<string, number[]>();
@@ -62,17 +62,17 @@ export async function POST(req: Request) {
     process.env.STRIPE_SUCCESS_URL?.trim() || `${baseUrl}/work/thanks?session_id={CHECKOUT_SESSION_ID}`;
   const cancelUrl = `${baseUrl}/work?canceled=1#book`;
 
-  const priceId = process.env.STRIPE_WORKING_SESSION_PRICE_ID?.trim();
+  const priceId = process.env.STRIPE_AUDIT_PRICE_ID?.trim() || process.env.STRIPE_WORKING_SESSION_PRICE_ID?.trim();
   const lineItem: Stripe.Checkout.SessionCreateParams.LineItem = priceId
     ? { price: priceId, quantity: 1 }
     : {
         price_data: {
           currency: "usd",
-          unit_amount: WORKING_SESSION_AMOUNT_CENTS,
+          unit_amount: AUDIT_AMOUNT_CENTS,
           product_data: {
-            name: "Working Session (60 to 90 min)",
+            name: "Search ads audit",
             description:
-              "Live working call on your Google and Bing accounts with a written automation plan. Full refund up to 24 hours before the scheduled call.",
+              "Read-only Google and Microsoft Ads audit with a prioritized written plan, 60 to 90 minute walkthrough and Q&A, and call recording.",
           },
         },
         quantity: 1,
@@ -90,22 +90,23 @@ export async function POST(req: Request) {
       custom_fields: [
         {
           key: "store_url",
-          label: { type: "custom", custom: "Your store URL" },
+          label: { type: "custom", custom: "Your site or store URL" },
           type: "text",
         },
         {
-          key: "monday_job",
-          label: { type: "custom", custom: "Recurring Google or Bing task to automate" },
+          key: "monthly_spend",
+          label: { type: "custom", custom: "Rough monthly Google and Microsoft ad spend" },
           type: "text",
         },
       ],
       custom_text: {
         submit: {
-          message: "Full refund anytime up to 24 hours before our scheduled call.",
+          message:
+            "Full refund before read-only access is granted and at least 3 business days before your call. Non-refundable once audit work starts.",
         },
       },
       metadata: {
-        offer: "working-session",
+        offer: AUDIT_OFFER_ID,
         source: "ctrlswing.com",
       },
     });

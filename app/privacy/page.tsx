@@ -11,7 +11,7 @@ export default function Privacy() {
   return (
     <Page nav={null}>
       <article className="qp-prose">
-        <DocHeader title="Privacy" updated="2026-12-02" />
+        <DocHeader title="Privacy" updated="2026-12-10" />
         <p>This site is operated by Jackson (@ctrlswing) at ctrlswing.com.</p>
 
         <h2>What is collected</h2>
@@ -21,12 +21,21 @@ export default function Privacy() {
             stored with Kit (ConvertKit) so I can send short notes and manage unsubscribes.
           </li>
           <li>
-            <strong>Working Session checkout:</strong> Payments are processed by Stripe. Stripe collects your billing details,
-            email address, store URL, and the task note you submit at checkout. Card numbers never touch ctrlswing.com servers.
+            <strong>Search ads audit checkout:</strong> Payments are processed by Stripe. Stripe collects your billing details,
+            email address, site URL, and rough monthly spend submitted at checkout. Card numbers never touch ctrlswing.com
+            servers. After payment, your email address is used through Resend to send read-only access and onboarding
+            instructions.
+          </li>
+          <li>
+            <strong>Audit intake, read-only access, and recordings:</strong> Answers submitted through <code>/work/intake</code>{" "}
+            are emailed to me via Resend so I can prepare your audit. Read-only access to Google Ads, Microsoft Ads, and
+            Merchant Center is used solely to review your accounts for the audit and may be revoked at any time after our
+            call. Call recordings are shared only with you and your team.
           </li>
           <li>
             <strong>Hosting:</strong> The site runs on Vercel, which keeps request logs, including IP addresses, to run and
-            protect the site. When you book a Working Session, your store URL is also written to those logs.
+            protect the site. When you book a Search ads audit, your site URL and rough monthly spend are also written to
+            those logs.
           </li>
           <li>
             <strong>Analytics:</strong> The site uses Vercel Web Analytics to count page views and referrers. It does not use

@@ -5,7 +5,7 @@ export const site = {
   author: "Jackson",
   email: "jackson@ctrlswing.com",
   description: "I buy search ads for a living and build AI tools to help.",
-  // Cal.com link for booking a Working Session after checkout. Leave empty until it exists:
+  // Cal.com link for booking a Search ads audit call after checkout. Leave empty until it exists:
   // /work/thanks then asks people to reply with two times instead.
   bookingUrl: "https://cal.com/ctrlswing/working-session",
 };

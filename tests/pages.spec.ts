@@ -1,7 +1,7 @@
 import { expect, test } from "@playwright/test";
 import { posts } from "./helpers";
 
-const pages = ["/", "/about", "/work", "/work/thanks", "/privacy", "/terms", ...posts.map((s) => `/posts/${s}`)];
+const pages = ["/", "/about", "/work", "/work/thanks", "/work/intake", "/privacy", "/terms", ...posts.map((s) => `/posts/${s}`)];
 
 for (const path of pages) {
   test(`page ${path} returns 200 and renders an h1`, async ({ page }) => {
@@ -36,4 +36,30 @@ test("sitemap and rss list every post", async ({ request }) => {
     expect(sitemap).toContain(`/posts/${slug}`);
     expect(rss).toContain(`/posts/${slug}`);
   }
+});
+
+test("external links open in a new tab across all pages", async ({ page }) => {
+  let externalCount = 0;
+  for (const path of pages) {
+    await page.goto(path);
+    const links = await page.locator("a[href]").evaluateAll((els) =>
+      els.map((el) => ({
+        href: el.getAttribute("href") ?? "",
+        target: el.getAttribute("target"),
+        rel: el.getAttribute("rel") ?? "",
+      })),
+    );
+    for (const link of links) {
+      if (/^https?:\/\//.test(link.href)) {
+        externalCount += 1;
+        expect(link.target, `${path} -> ${link.href}`).toBe("_blank");
+        expect(link.rel.split(/\s+/), `${path} -> ${link.href}`).toEqual(
+          expect.arrayContaining(["noopener", "noreferrer"]),
+        );
+      } else {
+        expect(link.target, `${path} -> ${link.href}`).not.toBe("_blank");
+      }
+    }
+  }
+  expect(externalCount).toBeGreaterThan(0);
 });

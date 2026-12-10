@@ -6,5 +6,5 @@ export const contentType = shareContentType;
 export const alt = shareArt.work.alt;
 
 export default function OpenGraphImage() {
-  return shareImage({ title: "Give me a job you do every Monday.", art: "work" });
+  return shareImage({ title: "Search ads audit", art: "work" });
 }

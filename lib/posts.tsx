@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { AutopilotArtifact } from "@/components/AutopilotArtifact";
 
 // Posts live here (title, ISO yyyy-mm-dd date, ReactNode body).
 // Posts may use Figure, Video, and Audio from "@/components/Media".
@@ -19,7 +20,7 @@ export const posts: Post[] = [
         <p>
           I handed an autonomous agent write access to 24 products across Google and Microsoft ad accounts and let it run for
           17 days. The agent, Codex, ran on a daily schedule using a pair of{" "}
-          <a href="https://github.com/ctrlswing/mcps">custom MCP servers</a> I built.
+          <a href="https://github.com/ctrlswing/mcps" target="_blank" rel="noopener noreferrer">custom MCP servers</a> I built.
         </p>
         <p>
           I half-expected it to light the budget on fire. Instead, I got something more subtle. A slow decline that went
@@ -43,6 +44,7 @@ export const posts: Post[] = [
           So I paused the daily check-ins and moved write actions back to approval-only mode. The agent still handles the
           discovery, search term mining, and anomaly spotting that drain attention. The growth bets and strategy stay with me.
         </p>
+        <AutopilotArtifact />
         <p>
           Good automation shouldn’t dull your instincts. When an agent takes work off your plate, the point isn’t to step
           back. It’s to show up sharper for the decisions that still require judgment.

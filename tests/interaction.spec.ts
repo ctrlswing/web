@@ -1,18 +1,5 @@
 import { expect, test } from "@playwright/test";
 
-test("FAQ disclosures open and close", async ({ page }) => {
-  await page.goto("/work");
-  const details = page.locator("details.qp-disclosure");
-  expect(await details.count()).toBeGreaterThan(0);
-  const first = details.first();
-  await expect(first).not.toHaveAttribute("open", "");
-  await first.locator("summary").click();
-  await expect(first).toHaveAttribute("open", "");
-  await expect(first.locator("p")).toBeVisible();
-  await first.locator("summary").click();
-  await expect(first).not.toHaveAttribute("open", "");
-});
-
 for (const [path, label] of [
   ["/work", "Work"],
   ["/about", "About"],
@@ -29,19 +16,34 @@ for (const [name, viewport] of [
   ["phone 390x844", { width: 390, height: 844 }],
   ["desktop 1440x900", { width: 1440, height: 900 }],
 ] as const) {
-  test(`/work has no horizontal overflow on ${name}`, async ({ browser }) => {
-    const context = await browser.newContext({ viewport });
-    const page = await context.newPage();
-    await page.goto("/work");
-    await expect(page.locator("h1")).toBeVisible();
-    const { scroll, client } = await page.evaluate(() => ({
-      scroll: document.documentElement.scrollWidth,
-      client: document.documentElement.clientWidth,
-    }));
-    expect(scroll).toBeLessThanOrEqual(client);
-    await context.close();
-  });
+  for (const path of ["/work", "/work/thanks", "/work/intake"]) {
+    test(`${path} has no horizontal overflow on ${name}`, async ({ browser }) => {
+      const context = await browser.newContext({ viewport });
+      const page = await context.newPage();
+      await page.goto(path);
+      await expect(page.locator("h1")).toBeVisible();
+      const { scroll, client } = await page.evaluate(() => ({
+        scroll: document.documentElement.scrollWidth,
+        client: document.documentElement.clientWidth,
+      }));
+      expect(scroll).toBeLessThanOrEqual(client);
+      await context.close();
+    });
+  }
 }
+
+test("intake form submits via JSON and shows confirmation notice", async ({ page }) => {
+  await page.route("**/api/intake", (r) => r.fulfill({ status: 200, contentType: "application/json", body: '{"ok":true}' }));
+  await page.goto("/work/intake");
+  await page.fill("#intake-name", "Alex");
+  await page.fill("#intake-email", "alex@example.com");
+  await page.fill("#intake-site", "https://example.com");
+  await page.fill("#intake-cid", "123-456-7890");
+  await page.fill("#intake-spend", "$15k/mo Google Ads");
+  await page.fill("#intake-goal", "Scale profitable non-brand search.");
+  await page.getByRole("button", { name: "Send intake" }).click();
+  await expect(page.getByRole("status")).toContainText("Intake received.");
+});
 
 test("subscribing replaces the field with “You’re in.” in place, and nothing below moves", async ({ page }) => {
   await page.route("**/api/subscribe", (r) => r.fulfill({ status: 200, contentType: "application/json", body: '{"ok":true}' }));

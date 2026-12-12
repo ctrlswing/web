@@ -32,6 +32,14 @@ const nextConfig: NextConfig = {
       },
     ];
   },
+  async rewrites() {
+    return [
+      {
+        source: "/loss-function",
+        destination: "/loss-function/index.html",
+      },
+    ];
+  },
 };
 
 export default nextConfig;

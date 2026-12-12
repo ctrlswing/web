@@ -6,6 +6,7 @@ html, body { margin: 0; background: var(--bg); }
 .cs-figure { width: 100%; }
 .cs-figure > img, .cs-figure > .qp-media { width: 100%; height: auto; }
 .cs-video { aspect-ratio: 16 / 9; border: 0; background: var(--mono3); }
+.cs-embed { aspect-ratio: 4 / 3; min-height: 420px; border: 0; background: var(--scrim); }
 .cs-audio audio { width: 100%; }
 .cs-placeholder {
   display: flex; align-items: center; justify-content: center; box-sizing: border-box; min-height: 56px;

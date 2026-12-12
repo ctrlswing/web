@@ -1,0 +1,898 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b0d0d">
+<title>Loss Function</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#0b0d0d;color:var(--ink,#fff5db);user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent;overscroll-behavior:none;overflow:hidden}
+canvas{display:block;position:fixed;inset:0;width:100%;height:100%;touch-action:pinch-zoom}
+main{position:fixed;left:50%;top:50%;font-size:var(--unit);transform:translate(-50%,-50%);width:2.9em;display:flex;align-items:center;flex-direction:column;pointer-events:none;font-family:"Helvetica Neue",Helvetica,Arial,sans-serif}
+button{color:inherit;font:inherit;border:0;background:none;padding:0;cursor:pointer;pointer-events:auto;touch-action:manipulation}
+button:focus-visible{outline:1.5px solid currentColor;outline-offset:2px;border-radius:4px}
+output{cursor:pointer;pointer-events:auto;line-height:.95;font-family:"Times New Roman",Times,serif;font-variant-numeric:lining-nums tabular-nums;font-size:1.27em;letter-spacing:-.074em;display:flex;align-items:flex-start}
+output i{font-style:normal;font-size:.39em;margin:.24em 0 0 .12em;letter-spacing:-.04em}
+svg{display:block;stroke:currentColor;stroke-width:1.65;stroke-linecap:round;stroke-linejoin:round;fill:none}
+#metric{display:flex;align-items:center;justify-content:center;gap:.42em;font-size:max(.2em,15px);letter-spacing:.005em;min-height:44px;height:2.3em}
+#metric svg{width:.74em;height:.74em;stroke-width:2}
+nav{display:flex;align-items:center;justify-content:center;font-size:max(.23em,19px);margin-top:.45em}
+nav button{width:2.1em;height:2.1em;min-width:44px;min-height:44px;display:grid;place-items:center;opacity:.72}
+nav button:is(:hover,:focus-visible){opacity:1}
+button:active svg{transform:scale(.9)}
+@media (hover:hover){#metric:hover span{text-decoration:underline;text-underline-offset:.23em;text-decoration-thickness:1px}}
+nav svg{width:1em;height:1em}
+[hidden]{display:none!important}
+#choices{display:grid;justify-items:stretch;font-size:max(.201em,17px);text-align:center}
+#choices button{display:grid;position:relative;place-items:center;min-height:44px;height:2.46em;width:7.3em;opacity:.72}
+#choices button[aria-checked=true],#choices button:is(:hover,:focus-visible){opacity:1}
+#choices button[aria-checked=true]::before{content:"";position:absolute;left:.3em;width:.31em;height:.31em;background:currentColor;border-radius:100%}
+body.choosing main>:not(#choices),body.film nav,body.film #metric svg{display:none}
+body.film #metric{font-size:max(.246em,16px);height:2.1em;letter-spacing:.01em}
+body.film main>*,body.film #metric{pointer-events:none}
+body.dragging canvas{cursor:ew-resize}
+@media (max-height:360px){
+  #choices button{height:2.28em;min-height:38px}
+  nav{margin-top:0}
+}
+</style>
+</head>
+<body>
+<canvas aria-hidden="true"></canvas>
+<main aria-label="Loss Function">
+  <output aria-live="off" aria-label="Score"><span>0</span><i>%</i></output>
+  <button id="metric" aria-controls="choices" aria-haspopup="menu" aria-expanded="false"><span>Alignment</span><svg aria-hidden="true" viewBox="0 0 20 20"><path d="m4 7 6 6 6-6"/></svg></button>
+  <nav aria-label="Playback">
+    <button id="rewind" aria-keyshortcuts="R" aria-label="Rewind"><svg viewBox="0 0 24 24"><path d="M4.5 10A8 8 0 1 1 6 17M4.5 5v5h5"/></svg></button>
+    <button id="play" aria-keyshortcuts="Space" aria-label="Pause"><svg aria-hidden="true" viewBox="0 0 24 24"><path id="playIcon" d="M8 5.5v13M16 5.5v13" stroke-width="3"/></svg></button>
+    <button id="full" aria-keyshortcuts="F" aria-label="Full screen" hidden><svg aria-hidden="true" viewBox="0 0 24 24"><path id="fullIcon" d="M8.5 4H4v4.5m11.5-4.5H20v4.5M4 15.5V20h4.5m7 0H20v-4.5"/></svg></button>
+  </nav>
+  <div id="choices" role="menu" aria-label="Metric" hidden></div>
+</main>
+<script>
+'use strict';
+
+
+// Loss Function
+// 1, 2, 3 select a study. M or the score opens the metric list. Left and Right cycle it.
+// Space pauses. R rewinds. Drag horizontally to scrub. F toggles full screen.
+// H hides the controls. N generates a fresh field, which is kept through subsequent rewinds.
+const $=s=>document.querySelector(s);
+const paper=$('canvas'), ctx=paper.getContext('2d',{alpha:false});
+const TAU=Math.PI*2, clamp=x=>Math.max(0,Math.min(x,1)), mix=(a,b,t)=>a+(b-a)*t;
+function ease(x){x=clamp(x);return x*x*(3-2*x)}
+function rand(seed) {
+  return (a=0,b=1)=>{
+    seed=(seed+0x6D2B79F5)|0;
+    let n=Math.imul(seed^(seed>>>15),1|seed);
+    n=n+Math.imul(n^(n>>>7),61|n)^n;
+    return mix(a,b,((n^(n>>>14))>>>0)/4294967296);
+  };
+}
+const rgb=c=>[1,3,5].map(i=>parseInt(c.slice(i,i+2),16));
+function tint(a,b,p){
+  let A=rgb(a),B=rgb(b);
+  return '#'+A.map((x,i)=>Math.round(mix(x,B[i],clamp(p))).toString(16).padStart(2,'0')).join('');
+}
+function circle(g,x,y,r,c){
+  g.fillStyle=c;g.beginPath();g.arc(x,y,Math.max(r,0),0,TAU);g.fill();
+}
+function oval(g,x,y,a,b,ang,c){
+  g.fillStyle=c;g.beginPath();g.ellipse(x,y,a,b,ang,0,TAU);g.fill();
+}
+function stroke(g,c,w){
+  g.strokeStyle=c;g.lineWidth=w;g.stroke();
+}
+function gradient(g,x0,y0,x1,y1,...colors){
+  const grad=g.createLinearGradient(x0,y0,x1,y1);
+  colors.forEach((c,i)=>grad.addColorStop(i/(colors.length-1),c));
+  return grad;
+}
+function surface(size){
+  const c=document.createElement('canvas');
+  c.width=c.height=size;
+  return c;
+}
+function layer(d,paint){
+  const size=Math.max(52,Math.ceil(2.6*d.r*unit*dpr*1.16));
+  const c=surface(size), g=c.getContext('2d');
+  const s=size/260;
+  g.setTransform(s,0,0,s,size/2,size/2);
+  g.lineJoin=g.lineCap='round';
+  paint(g);
+  return c;
+}
+function texture(seed){
+  const n=384,c=surface(n),g=c.getContext('2d'), im=g.createImageData(n,n);
+  let r=rand(seed);
+  for(let i=0;i<im.data.length;i+=4){
+    const v=r()<.52?0:255;
+    im.data[i]=im.data[i+1]=im.data[i+2]=v;
+    im.data[i+3]=Math.abs(r()+r()+r()-1.5)*22;
+  }
+  g.putImageData(im,0,0);
+  return ctx.createPattern(c,'repeat');
+}
+let seed=104697,scene=0,metric=0,w,h,unit,dpr,dots,grain,ink,bg,scoreUnit;
+const palettes=[['#0b0d0d','#fff2d5','#ff4c24'],['#f1e8d5','#171811','#d73315'],['#070918','#e4f9ff','#80eaf6']];
+
+const labels=['Alignment','Contrast','Symmetry','Space'];
+const LOOP=15, TICKS=11, TURN=12.45;
+const number=$('output span');
+
+
+// Pack a print, then find a short, one-to-one route from every specimen to a lattice point.
+function layout(){
+  const r=rand(seed), cells=[], forms=[];
+  const nx=Math.floor(w/2)*2+1,ny=Math.floor(h/2)*2+1;
+  const rx=Math.min(w*.39,Math.max(1.43*scoreUnit,100)/unit);
+  const ry=Math.min(h*.39,Math.max(1.34*scoreUnit,104)/unit);
+  const pitch=Math.min(nx===1?1:w/(nx-.12),ny===1?1:h/(ny-.12));
+  for(let j=0;j<ny;j++)for(let i=0;i<nx;i++){
+    const x=(i-(nx-1)/2)*pitch,y=(j-(ny-1)/2)*pitch;
+    if(Math.abs(x)>rx+.18||Math.abs(y)>ry+.14)cells.push({x,y});
+  }
+  const count=cells.length;
+  for(let i=0;i<count;i++){
+    let best=0,bx=0,by=0;
+    // As the remaining space fills up, let finer structures take the gaps.
+    const maxSize=(.16+1.26*Math.exp(-i/(cells.length*.145)))*r(.87,1.15);
+    for(let k=0;k<145;k++){
+      const x=r(-w/2,w/2),y=r(-h/2,h/2);
+      let room=Math.min(maxSize,Math.sqrt((x/rx)**2+(y/ry)**2)*Math.min(rx,ry)-Math.min(rx,ry));
+      if(room<best)continue;
+      for(const p of forms){
+        room=Math.min(room,Math.sqrt((x-p.x)**2+(y-p.y)**2)-p.r*.94-.03);
+        if(room<=best)break;
+      }
+      if(room>best){best=room;bx=x;by=y}
+      if(best>=maxSize)break;
+    }
+    const d={id:i,x:bx,y:by,r:Math.max(.065,best),seed:Math.floor(r(1,1e8)),a:r(0,TAU),b:r(0,TAU),speed:r(-.26,.26)};
+    let index=0;
+    for(let j=1;j<cells.length;j++){
+      const a=cells[j],b=cells[index];
+      if((a.x-bx)**2+(a.y-by)**2<(b.x-bx)**2+(b.y-by)**2)index=j;
+    }
+    d.to=cells.splice(index,1)[0];
+    forms.push(d);
+  }
+  for(let pass=0;pass<10;pass++){
+    let done=true;
+    for(const p of forms)for(const q of forms){
+      if((p.x-q.x)*(p.to.x-q.to.x)+(p.y-q.y)*(p.to.y-q.to.y)<0){
+        [p.to,q.to]=[q.to,p.to];done=false;
+      }
+    }
+    if(done)break;
+  }
+  return forms;
+}
+function resize(){
+  [bg,ink]=palettes[scene];
+  const width=Math.max(1,innerWidth),height=Math.max(1,innerHeight);
+  if(dots)for(const d of dots)for(const bitmap of d.layers){
+    // Return the old backing stores on orientation and study changes.
+    if(bitmap.mask)bitmap.mask.width=1;
+    bitmap.width=1;
+  }
+  dpr=Math.min(devicePixelRatio||1,2.5,Math.sqrt(9200000/(width*height)));
+  paper.width=Math.round(width*dpr);paper.height=Math.round(height*dpr);
+  unit=Math.max(Math.sqrt(width*height/150),Math.max(width,height)/30);
+  scoreUnit=Math.min(Math.min(width,height)/3.1,Math.max(unit,Math.min(66,width/4.3,height/4.5)));
+  w=width/unit;h=height/unit;
+  const css=document.body.style;
+  css.setProperty('--ink',ink);css.setProperty('--unit',scoreUnit+'px');
+  css.background=bg;
+  grain=texture(979);
+  document.querySelector('meta[name=theme-color]').content=bg;
+  dots=layout();
+  for(const d of dots){
+    const random=rand(d.seed);
+    d.layers=[garden,cut,echo][scene](d,random);
+    d.route=(w>=h?mix(d.x,d.to.x,.45)+.14*d.y:mix(d.y,d.to.y,.45)+.14*d.x)+random(-.25,.25);
+    d.area=d.r*d.r;
+    d.rank=[];
+  }
+  align();
+  rank(1,d=>d.hue+.45*Math.sin(d.a));
+  rank(3,d=>d.id===0?10:d.r*(1+.1*Math.sin(d.b)),true);
+}
+
+// Give a flower time to withdraw before another disk takes the place it occupied.
+function align(){
+  const tx=w>=h?w*.28:0,ty=w>=h?0:h*.28;
+  const distance=d=>Math.hypot(d.x-tx,d.y-ty)+Math.abs(d.r-1)*2.7+
+    (scene===0&&d.hue===7?-.5:0);
+  const last=dots.reduce((a,b)=>distance(a)<distance(b)?a:b);
+  last.keeper=true;
+  const queue=dots.filter(d=>d!==last);
+  for(const d of queue){
+    if(Math.hypot(d.to.x-last.x,d.to.y-last.y)<last.r+.35)d.route+=100;
+  }
+  queue.sort((a,b)=>a.route-b.route);
+  for(let i=0;queue.length;i++){
+    const next=queue.findIndex(d=>!queue.some(o=>o!==d &&
+      (d.to.x-o.x)**2+(d.to.y-o.y)**2<(o.r+.28)**2));
+    const d=queue.splice(Math.max(0,next),1)[0];
+    d.route=i+(Math.hypot(last.x-d.to.x,last.y-d.to.y)<last.r+.32?1000:0);
+  }
+  dots.filter(d=>d!==last).sort((a,b)=>a.route-b.route).forEach((d,i)=>d.route=i);
+
+  const count=dots.length;
+  // Only the last specimen is left to be corrected on the eleventh beat.
+  for(const d of dots){
+    const t=d.keeper?TICKS-.51:(d.route+.5)/(count-1)*(TICKS-1);
+    d.rank[0]=[t,1/count];
+  }
+}
+function rank(key,sort,area=false){
+  const order=dots.slice().sort((a,b)=>sort(a)-sort(b));
+  const weight=d=>area?d.area:1;
+  const total=order.reduce((sum,d)=>sum+weight(d),0);
+  let n=0;
+  for(const d of order){
+    const fraction=weight(d)/total;
+    const midpoint=(n+fraction*.5)*TICKS;
+    const tick=area?(d.id===0?TICKS-.45:Math.min(midpoint,TICKS-1.09)):midpoint;
+    d.rank[key]=[tick,fraction];
+    n+=fraction;
+  }
+}
+
+
+// I. A moving herbarium. Petal ribs, disks, filaments and pollen are separate impressions.
+const dyes=[
+  ['#6c0621','#fc3920','#ff9062','#ffc536'],
+  ['#9c2507','#ff7816','#ffce46','#58211e'],
+  ['#392762','#9367df','#e7bbff','#f99e21'],
+  ['#123f4c','#069a91','#91edce','#ec5d21'],
+  ['#872032','#ed5b77','#ffc0b7','#ffbf49'],
+  ['#173172','#4263e8','#99b9ff','#ff8145'],
+  ['#a44004','#faba19','#fff091','#742615'],
+  ['#555336','#c79572','#fff2c9','#d74521'],
+  ['#1e391f','#79a53e','#e0e967','#f8b349'],
+  ['#5d1237','#d6124a','#ff7f99','#fee385']
+];
+// In the outer whorls each petal gets its own tile. It can hinge independently
+// without drawing hundreds of new gradients and thousands of veins each frame.
+function petalSheet(canvas,n,rad,width,bend,skew){
+  const zoom=canvas.width/260;
+  const half=1.18*width*rad+2;
+  const top=Math.ceil((half+Math.max(0,-1.35*bend*rad))*zoom)+2;
+  const left=2;
+  const tw=Math.ceil(1.17*rad*zoom)+5;
+  const th=top+Math.ceil((half+Math.max(0,1.35*bend*rad))*zoom)+2;
+  const cols=Math.max(1,Math.ceil(Math.sqrt(n*th/tw)));
+  canvas.width=cols*tw;canvas.height=Math.ceil(n/cols)*th;
+  return canvas.sheet={tw,th,cols,left,top,skew,zoom,tiles:[]};
+}
+function petals(g,r,col,n,rad,width,bend,kind,veins){
+  const [base,body,tip]=col;
+  const sweep=r(0,.035),amplitude=r(.025,.115),phase=r(0,TAU);
+  const skew=r(.86,1);
+  const atlas=g.canvas.free&&n<=32?petalSheet(g.canvas,n,rad,width,bend,skew):null;
+  g.save();g.scale(1,skew);
+  for(let j=0;j<n;j++){
+    const a=TAU*j/n+r(-sweep,sweep);
+    const len=rad*(.945+amplitude*Math.cos(3*a+phase)*.46+r(-.065,.065));
+    const W=width*len*r(.82,1.12), B=len*bend*r(.55,1.2);
+    g.save();
+    if(atlas){
+      const {left,top,cols,tw,th,zoom}=atlas;
+      const x=(j%cols)*tw,y=Math.floor(j/cols)*th;
+      atlas.tiles.push({x,y,a});
+      g.setTransform(zoom,0,0,zoom,x+left,y+top);
+    }else g.rotate(a);
+    const c=tint(body,j%2===0?tip:base,r(.03,.32)), lip=tint(tip,body,r(.01,.46));
+    g.fillStyle=gradient(g,0,0,len,B,base,c,c,lip);
+    g.beginPath();g.moveTo(1,0);
+    if(kind===0){
+      g.bezierCurveTo(len*.3,-W*.32,len*.79,B-W,len,B);
+      g.bezierCurveTo(len*.86,B+W,len*.34,W*.42,1,0);
+    }else if(kind===1){
+      g.bezierCurveTo(len*.2,-W*.18,len*.84,B-W*.98,len*.97,B-W*.57);
+      g.bezierCurveTo(len*1.08,B-W*.19,len*.94,B-W*.2,len*.995,B);
+      g.bezierCurveTo(len*1.04,B+W*.46,len*.96,B+W*.7,len*.84,B+W*.64);
+      g.bezierCurveTo(len*.62,B+W*.56,len*.35,W*.52,1,0);
+    }else{
+      g.bezierCurveTo(len*.6,-W*.2,len*.93,B-W,len,B);
+      g.bezierCurveTo(len*.63,B+W,len*.35,W*.45,1,0);
+    }
+    g.closePath();g.fill();
+    g.clip();
+    const hairs=Math.max(1,Math.round(W*.35*veins));
+    for(let k=0;k<hairs;k++){
+      const z=(k+.5)/hairs-.5;
+      g.beginPath();g.moveTo(len*r(.02,.21),z*W*.49);
+      g.quadraticCurveTo(len*.53,B*.38+z*W*.86,len*1.06,B+z*W*1.25);
+      stroke(g,r()<.47?base+'73':tip+'a0',r(.33,1.03));
+    }
+    if(veins>.7) {
+      for(let k=0;k<W*.7;k++){
+        const x=r(.65,1),y=r(-.48,.48);
+        circle(g,x*len,B*x*x+y*W,r(.15,.65),r()<.5?base+'88':tip+'ae');
+      }
+    }
+    g.restore();
+  }
+  g.restore();
+}
+function filaments(g,r,col,n,start,end,bend,size){
+  for(let j=0;j<n;j++){
+    g.save();g.rotate(TAU*(j+r(-.19,.19))/n);
+    const l=r(end*.73,end*1.035),v=l*bend*r(.56,1.28);
+    const c=tint(col[1],col[2],r(.12,.88));
+    g.beginPath();g.moveTo(start,0);g.quadraticCurveTo(l*.64,-v*.25,l,v);
+    stroke(g,c,r(.5,1.32)*size);
+    oval(g,l,v,r(1.4,3.2)*size,r(1.05,1.48)*size,bend,r()<.26?col[3]:col[2]);
+    g.restore();
+  }
+}
+function head(g,r,col,radius,light,spines){
+  const [base,body,tip,heart]=col, core=light?heart:'#231818';
+  if(spines)filaments(g,r,[base,tip,heart,tip],Math.floor(r(24,51)),radius*.6,radius*1.65,r(-.34,.34),.81);
+  circle(g,0,0,radius*1.06,base);
+  circle(g,0,0,radius,core);
+  const n=Math.round(radius*radius*.59);
+  for(let i=n-1;i>=0;i--){
+    const a=2.39996323*i, q=Math.sqrt((i+.5)/n), l=radius*q;
+    const color=tint(core,light?base:(r()<.5?body:heart),r(.25,.95)*(.28+.72*q));
+    oval(g,l*Math.cos(a),l*Math.sin(a),1.22,1.01,a,color);
+  }
+}
+function garden(d,r){
+  const f=d.id<9?[1,0,2,4,3,1,5,2,0][d.id]:Math.floor(r(0,6));
+  const hue=d.id<9?[0,2,6,4,5,7,9,3,1][d.id]:Math.floor(r(0,dyes.length));
+  d.hue=[9,8,4,2,5,3,7,0,1,6][hue];
+  const col=dyes[hue];
+  if(d.r>.38){
+    const pick=rand(d.seed+969), specks=[];
+    for(let i=0;i<d.r*16;i++){
+      specks.push({theta:pick(0,TAU),rad:pick(.88,1.42),size:pick(.004,.017),delay:pick(0,1)});
+    }
+    d.pollen={ink:col[2],specks};
+  }
+  const n=Math.floor(r(7,15)), bend=r(-.28,.28),detail=d.r>.46?1.25:.63;
+  const parts=[];
+  if(d.r<.195){
+    parts.push(layer(d,g=>{
+      const which=Math.floor(r(0,4));
+      if(which===0) {
+        for(let i=0;i<8;i++){
+          g.rotate(.7854);oval(g,38,0,39,13,0,col[1]);
+        }
+        circle(g,0,0,21,col[2]);
+      }else if(which===1)filaments(g,r,col,13,1,85,bend,2);
+      else if(which===2){
+        circle(g,0,0,46,col[1]);circle(g,-15,-10,21,col[2]);
+      }else{
+        for(let k=0;k<27;k++){
+          const a=k*2.4, s=14*Math.sqrt(k);
+          circle(g,s*Math.cos(a),s*Math.sin(a),r(4,11),k%4?col[2]:col[1]);
+        }
+      }
+    }));
+    return parts;
+  }
+  parts.push(layer(d,g=>{
+    g.canvas.free=d.r>.45;
+    if(f===0)petals(g,r,col,n,101,4.05/n,bend,0,detail);
+    if(f===1)petals(g,r,col,Math.round(n*.78),99,5.9/(n*.78),bend,1,detail);
+    if(f===2){
+      filaments(g,r,col,Math.round(r(55,97)),7,94,bend,.96);
+      filaments(g,r,col,Math.round(r(31,56)),7,97,-bend*.38,.66);
+    }
+    if(f===3)petals(g,r,col,n*4,100,1.1/n,bend,2,.69);
+    if(f===4)petals(g,r,col,n+2,99,2.55/(n+2),bend,1,detail);
+    if(f===5){
+      for(let i=377;i>=0;i--){
+        const a=i*2.39996323,s=Math.sqrt(i/377),l=91*s;
+        const x=l*Math.cos(a),y=l*Math.sin(a);
+        oval(g,x,y,8*s+1.1,4.2,a+.5,tint(col[0],col[1],s*r(.48,1.1)));
+        oval(g,x,y,4.2*s+.7,1.68,a+.5,tint(col[1],col[2],s*r(.22,1.24)));
+      }
+    }
+  }));
+  parts.push(layer(d,g=>{
+    g.rotate(2.1/n);
+    if(f===0)petals(g,r,col,n,71,3.45/n,bend,0,detail);
+    if(f===1)filaments(g,r,[col[0],col[0],col[2],col[3]],n*7,9,47,-bend,.68);
+    if(f===2)petals(g,r,col,n*2,54,1.62/n,bend,2,detail);
+    if(f===3)petals(g,r,col,n*3,72,1.37/n,bend*.9,2,detail);
+    if(f===4)petals(g,r,[col[0],col[1],col[2]],n+3,69,3.4/(n+3),-bend,1,detail);
+    if(f===5)filaments(g,r,col,24,2,46,bend,.73);
+    head(g,r,col,r(12,25),r()>.56,f!==1&&r()>.35);
+  }));
+  return parts;
+}
+
+
+// II. A cabinet of cut paper. Heavy printed forms and broken comb cuts.
+function cut(d,r){
+  const red='#e73617', black='#201f1c',blue='#1441b0',gold='#ffae12',leaf='#167559';
+  let i=d.id%11;
+  const color=[black,red,blue,black,red,black,gold,red,leaf,black,blue][i];
+  d.hue=[black,blue,leaf,gold,red].indexOf(color);
+  const second=[red,black,blue,gold,red,black][Math.floor(r()*6)];
+  const f=d.id<9?[1,0,2,3,5,7,4,8,6][d.id]:Math.floor(r()*9);
+  const n=Math.floor(r(5,13));
+  const shapes=[];
+  shapes.push(layer(d,g=>{
+    g.scale(1,r(.71,1.01));
+    g.fillStyle=color;
+    if(f===0){
+      g.beginPath();
+      for(let k=0;k<2*n;k++){
+        const a=TAU*k/(n*2),len=(k%2?r(38,60):r(90,119));
+        g.lineTo(Math.cos(a)*len,Math.sin(a)*len);
+      }
+      g.closePath();g.fill();
+      circle(g,-3,3,24,bg);
+    }else if(f===1){
+      g.beginPath();
+      for(let j=0;j<n;j++){
+        g.rotate(TAU/n);
+        const l=r(82,114);
+        g.moveTo(0,0);g.bezierCurveTo(l*.5,-7,l,-46,l,-16);
+        g.bezierCurveTo(l+7,14,l*.76,12,0,0);
+      }
+      g.fill();circle(g,0,0,41,color);
+      for(let k=-4;k<5;k++)oval(g,6*k,r(-5,5),1.4,29-Math.abs(k)*3,.04,bg);
+    }else if(f===2){
+      g.beginPath();g.arc(0,0,102,0,Math.PI);g.fill();
+      for(let j=0;j<10;j++){
+        g.fillStyle=j%3===0?second:color;g.fillRect(-90+19*j,r(-87,-38),r(6,16),88);
+      }
+      circle(g,12,44,29,bg);
+    }else if(f===3){
+      for(let j=0;j<5;j++){
+        g.beginPath();g.arc(0,0,97-j*19,-2+r(-.25,.25),3.73);
+        stroke(g,color,r(9,16));
+      }
+    }else if(f===4){
+      g.beginPath();g.moveTo(-95,76);g.lineTo(-65,-92);g.lineTo(91,-23);g.lineTo(60,99);g.closePath();g.fill();
+      circle(g,-3,0,46,bg);
+    }else if(f===5){
+      g.moveTo(-106,-15);
+      g.bezierCurveTo(-50,-121,65,-116,106,16);g.bezierCurveTo(31,131,-77,74,-106,-15);g.fill();
+      oval(g,0,-2,37,64,.32,bg);
+    }else if(f===6){
+      for(let j=0;j<n;j++){
+        g.rotate(TAU/n);
+        const len=r(77,108);
+        g.fillRect(0,-86/n,len,179/n);
+      }
+      circle(g,0,0,26,color);
+    }else if(f===7){
+      g.beginPath();g.moveTo(0,-51);
+      g.bezierCurveTo(116,-139,114,-30,43,9);g.bezierCurveTo(116,40,70,124,1,57);
+      g.bezierCurveTo(-87,131,-118,23,-49,2);g.bezierCurveTo(-117,-46,-68,-113,0,-51);g.fill();
+      g.beginPath();g.moveTo(-38,7);g.lineTo(1,-22);g.lineTo(47,4);g.lineTo(0,26);g.fillStyle=bg;g.fill();
+    }else{
+      for(let j=0;j<=7;j++){
+        const y=-80+j*23;
+        g.beginPath();
+        for(let k=0;k<8;k++)g.lineTo(-84+k*24,y+(k%2?13:-12)+r(-6,6));
+        stroke(g,color,r(9,16));
+      }
+    }
+    g.globalCompositeOperation='destination-out';
+    for(let k=0;k<d.r*892;k++) oval(g,r(-107,107),r(-107,107),r(.08,.61),r(.21,1.76),.32,'#0000008e');
+  }));
+  if(f===0||f===4||f===5||f===2||f===7)shapes.push(layer(d,g=>{
+    circle(g,f===2?13:3,f===2?45:-1,f===5?28:16,second===color?black:second);
+  }));
+  return shapes;
+}
+
+
+// III. Suspended wire forms made from stacked, twisting contour lines.
+function echo(d,r){
+  const tints=[['#773cff','#a8fcfc'],['#ff7858','#feb9ff'],['#3368e6','#48fbe8'],['#dd3a87','#ffbb52'],['#6960ff','#ffc9ff']];
+  d.hue=Math.floor(r()*tints.length);
+  const [a,b]=tints[d.hue];
+  const n=Math.round(r(2,8)),m= Math.round(r(2,5)),k=r(0,6),warp=r(.4,1.9);
+  const type=d.id%4;
+  const layers=[];
+  for(let side=0;side<2;side++)layers.push(layer(d,g=>{
+    const count=Math.min(34,Math.ceil(d.r*20)+9), width=Math.min(3.4,1.25/(d.r+.22));
+    g.globalCompositeOperation='lighter';
+    for(let j=0;j<count;j++){
+      const u=(j+side*count)/(count*2-1);
+      g.beginPath();
+      for(let step=0;step<=180;step++){
+        const theta=TAU*step/180;
+        let x,y;
+        if(type===0){
+          const z=theta+1.7*u;
+          const l=(31+63*u)*(1+.21*Math.cos(n*theta+warp*u)+.05*Math.sin(m*theta+u+k));
+          x=l*Math.cos(z);y=l*Math.sin(z)*.86;
+        }else if(type===1){
+          const l=64+26*Math.sin(theta*3+u*TAU)+13*Math.sin(theta*2+u*TAU+k);
+          x=l*Math.cos(theta+.3*u);y=l*Math.sin(theta+.3*u);
+        }else if(type===2){
+          const z=theta+u*k*.38;
+          const l=7+82*u+11*Math.cos(n*theta+warp*u);
+          x=(l+3)*Math.cos(z)+11*(1-u);y=l*Math.sin(z)+23*(1-u);
+        }else{
+          const l=17+85*u+9*Math.sin(n*theta+u*4.2);
+          x=l*Math.cos(theta)+15*Math.cos(u*TAU)*Math.sin(theta);
+          y=l*Math.sin(theta)*.71+36*Math.cos(2*theta+k)*(1-u);
+        }
+        g.lineTo(x,y);
+      }
+      g.closePath();stroke(g,tint(a,b,u)+(side?'99':'9c'),width*.7);
+    }
+  }));
+  return layers;
+}
+
+
+// Each rank has one turn on the one-second clock. On the return, neighboring turns overlap.
+function advance(time,rank,jitter,undo){
+  let p;
+  if(time<TURN){
+    const tail=Math.floor(rank)===TICKS-2;
+    p=clamp((time-(tail ? .62 : .74)-Math.floor(rank)-.17*(rank%1)-jitter)/.61);
+  }else{
+    p=1-clamp((time-TURN-.13*(TICKS-rank))/.98);
+  }
+  if(undo>0){
+    const front=clamp((time-.72)/TICKS);
+    const delay=.49*clamp(1-rank/(TICKS*front||1));
+    p*=1-ease((undo-delay)/.51);
+  }
+  return p;
+}
+// Tint the pigment, preserving partial coverage in the thinnest filaments.
+function exposure(layer,p){
+  if(!p)return layer;
+  if(!layer.mask){
+    layer.mask=surface(layer.width);
+    layer.mask.height=layer.height;
+  }
+  if(layer.amount!==p){
+    const g=layer.mask.getContext('2d');
+    g.globalCompositeOperation='copy';g.drawImage(layer,0,0);
+    g.globalCompositeOperation='source-atop';g.globalAlpha=p;
+    g.fillStyle=scene===1?'#090a06':'#fffbef';
+    g.fillRect(0,0,layer.width,layer.height);
+    g.globalAlpha=1;
+    layer.amount=p;
+  }
+  return layer.mask;
+}
+function unfurl(layer,r,phase,amount,bleach,d){
+  const bitmap=exposure(layer,bleach);
+  const {tw,th,left,top,zoom,tiles,skew}=layer.sheet;
+  const size=r/(zoom*100);
+  ctx.save();ctx.scale(size,size*skew);
+  for(const {x,y,a} of tiles){
+    // A traveling fold pulls the blade in lengthwise before the disk locks.
+    const delay=.125*(1+Math.sin(a+d.a));
+    const close=ease((amount-delay)/.69);
+    if(close===1)continue;
+    const flap=Math.sin(phase*4+d.b+2*a);
+    const cant=.039*Math.sin(3*phase+d.a+a)+close*.38*Math.cos(d.b+a);
+    ctx.save();ctx.rotate(a+cant);
+    ctx.scale((1-close)*(1+.039*flap), (1-.89*close)*(1-.042*flap));
+    ctx.drawImage(bitmap,x,y,tw,th,-left,-top,tw,th);
+    ctx.restore();
+  }
+  ctx.restore();
+}
+function scatter(d,x,y,phase,scale,closing,bleach){
+  const {ink,specks}=d.pollen;
+  const dust=closing*closing;
+  ctx.fillStyle=bleach>.5?'#fffbef':ink;
+  ctx.globalAlpha=.61*(1-ease(closing));
+  ctx.beginPath();
+  for(const s of specks){
+    const theta=s.theta+.16*Math.sin(phase*2+s.theta)+dust*.23;
+    const reach=scale*d.r*(s.rad+.12*Math.cos(phase*3+s.theta*3)+dust*(s.delay+.35));
+    const size=scale*s.size*(1+.25*Math.sin(phase*5+s.theta*7));
+    const px=x+reach*Math.cos(theta), py=y+reach*Math.sin(theta);
+    ctx.moveTo(px+size,py);ctx.arc(px,py,size,0,TAU);
+  }
+  ctx.fill();ctx.globalAlpha=1;
+}
+function bloom(d,phase,p,scale=1,settle=0){
+  const bind=metric===0?p:0, bleach=metric===1?ease(p):0, vanish=metric===3?p:0;
+  if(bind===1){
+    circle(ctx,d.to.x,d.to.y,.235,palettes[scene][2]);
+    return;
+  }
+  if(vanish===1)return;
+  const send=mix(settle,1,ease((bind-.14)/.81));
+  const sway=.052*Math.cos(d.a+phase*3)+.022*Math.sin(d.b+phase*5);
+  const ox=d.x+sway, oy=d.y+.057*Math.sin(d.b+phase*3);
+  const x=mix(ox,d.to.x,send),y=mix(oy,d.to.y,send);
+  if(d.pollen)scatter(d,mix(ox,d.to.x,settle),mix(oy,d.to.y,settle),phase,scale,bind+vanish,bleach);
+  const turn=d.a+d.speed*1.55*Math.sin(phase*2+d.a)+.1*Math.sin(d.b+phase*3);
+  const wind=(d.speed>0?1:-1)*(.55*ease(bind)+.79*ease(vanish));
+  ctx.save();ctx.translate(x,y);ctx.rotate(turn+wind);
+  for(let j=0;j<d.layers.length;j++){
+    const fold=ease((bind-.06*j)/.84);
+    const wilt=ease((vanish-.08*j)/.9);
+    const flex=Math.sin(d.b+phase*4+j*.86);
+    const radius=scale*d.r*(1+.042*flex+.016*Math.cos(d.a+phase*2));
+    if(d.layers[j].sheet){
+      unfurl(d.layers[j],radius,phase,bind+vanish,bleach,d);
+      continue;
+    }
+    const r=radius*(1-.97*fold)*(1-wilt);
+    if(r<.001)continue;
+    ctx.rotate(j*(.19*Math.sin(d.a+phase*2)+d.speed*Math.cos(phase*3+d.b)-.49*wind));
+    const s=r*1.3;
+    ctx.drawImage(exposure(d.layers[j],bleach),-s,-s,2*s,2*s);
+  }
+  ctx.restore();
+  if(bind>0){
+    const r=.235*ease(bind/.8), stretch=1+Math.min(.18,Math.hypot(d.to.x-ox,d.to.y-oy)*.19)*Math.sin(send*Math.PI);
+    oval(ctx,x,y,r*stretch,r/stretch,Math.atan2(d.to.y-oy,d.to.x-ox),palettes[scene][2]);
+  }
+}
+function reflect(d,phase,time,undo){
+  // Replace whole specimens in two passes. First the left, then the top.
+  const rankX=Math.min(5.999,12*Math.abs(d.x)/w);
+  const rankY=6+Math.min(4.999,10*Math.abs(d.y)/h);
+  const x=advance(time,rankX,.03*Math.sin(d.a),undo);
+  const y=advance(time,rankY,.03*Math.sin(d.b),undo);
+  const surviveX=d.x<0?1-ease(x/.83):1, surviveY=d.y<0?1-ease(y/.83):1;
+  if(surviveX*surviveY===0)return;
+  const copyX=d.x>=0?ease((x-.13)/.87):0, copyY=d.y>=0?ease((y-.13)/.87):0;
+  const room=Math.min(mix(1,clamp((Math.abs(d.x)-.065)/(d.r*1.04)),ease(x)),
+                      mix(1,clamp((Math.abs(d.y)-.065)/(d.r*1.04)),ease(y)));
+  const s=room*surviveX*surviveY;
+  if(s<=.001)return;
+  bloom(d,phase,0,s);
+  if(copyX>0){
+    ctx.save();ctx.scale(-1,1);bloom(d,phase,0,s*copyX);ctx.restore();
+  }
+  if(copyY>0){
+    ctx.save();ctx.scale(1,-1);bloom(d,phase,0,s*copyY);
+    if(copyX>0){ctx.scale(-1,1);bloom(d,phase,0,s*copyY*copyX)}
+    ctx.restore();
+  }
+}
+function draw(time,undo=0){
+  time=time%LOOP;
+  const phase=TAU*(time/LOOP-(time>LOOP/2?1:0))*(1-ease(undo));
+  const scale=unit*dpr;
+  ctx.setTransform(1,0,0,1,0,0);
+  ctx.fillStyle=bg;ctx.fillRect(0,0,paper.width,paper.height);
+  ctx.setTransform(scale,0,0,scale,paper.width/2,paper.height/2);
+  let sum=0;
+  // Commit the measured cohort on the second. Its visible consequences take the rest of the beat.
+  const credit=(rank,p)=>time<TURN?Number(Math.floor(rank)<Math.floor(time)):ease(p);
+  if(metric===2){
+    for(const d of dots)reflect(d,phase,time,undo);
+    for(let i=0;i<TICKS;i++)sum+=credit(i,advance(time,i+.5,0,0))/TICKS;
+  }else{
+    for(const d of dots){
+      const [rank,weight]=d.rank[metric];
+      const jitter=.03*Math.sin(d.a);
+      const p=advance(time,rank,jitter,undo);
+      sum+=credit(rank,undo?advance(time,rank,jitter,0):p)*weight;
+      if(metric===0&&d.keeper){
+        const settle=ease(advance(time,TICKS-2,-.09,undo));
+        bloom(d,phase,p,mix(1,.57/d.r,settle),settle*.936);
+      }else bloom(d,phase,p);
+    }
+  }
+  sum*=1-ease(undo);
+  ctx.setTransform(1,0,0,1,0,0);
+  ctx.fillStyle=grain;ctx.fillRect(0,0,paper.width,paper.height);
+  const next=String(Math.round(sum*100));
+  if(number.textContent!==next)number.textContent=next;
+}
+
+
+// The clock stops while a choice is open, the field is held, or the tab is hidden.
+const chooser=$('#metric'),menu=$('#choices'),play=$('#play'),full=$('#full');
+const reduce=matchMedia('(prefers-reduced-motion: reduce)');
+let time=0, paused=reduce.matches, rewind=null, drag=null, previous=null, ticket=0;
+let film=location.hash==='#film';
+function screenMode(){
+  document.body.classList.toggle('film',film);
+  $('main').inert=film;
+}
+screenMode();
+function render(){
+  draw(time,rewind?rewind.amount:0);
+}
+function schedule(){
+  if(!ticket && menu.hidden && !document.hidden && !drag && (rewind||!paused)){
+    ticket=requestAnimationFrame(frame);
+  }
+}
+function sync(){
+  previous=null;
+  play.setAttribute('aria-label',paused?'Play':'Pause');
+  $('#playIcon').setAttribute('d',paused?'M7 5.3v13.4L18 12Z':'M8 5.5v13M16 5.5v13');
+  $('#playIcon').setAttribute('fill',paused?'currentColor':'none');
+  $('#playIcon').setAttribute('stroke-width',paused?'1.4':'3');
+  render();
+  schedule();
+}
+function setMetric(i){
+  metric=i;
+  $('#metric span').textContent=labels[i];
+  $('output').setAttribute('aria-label',labels[i]+' score');
+  for(const [k,btn] of [...menu.children].entries()){
+    btn.setAttribute('aria-checked',String(k===metric));
+  }
+}
+function frame(stamp){
+  ticket=0;
+  if(!menu.hidden||document.hidden||drag||paused&&!rewind){previous=null;return}
+  const dt=previous===null?0:Math.max(0,(stamp-previous)/1000);
+  previous=stamp;
+  if(rewind){
+    rewind.amount+=dt/rewind.duration;
+    if(rewind.amount>=1){
+      setMetric(rewind.next);rewind=null;time=0;
+    }
+  }else{
+    time=(time+dt)%LOOP;
+  }
+  render();
+  schedule();
+}
+function toggle(){
+  if(rewind){
+    setMetric(rewind.next);time=0;rewind=null;
+  }
+  paused=!paused;sync();
+}
+function windBack(next=metric,run=false){
+  if(run)paused=false;
+  if(rewind){
+    rewind.next=next;
+  }else if(time<.12||reduce.matches){
+    setMetric(next);time=0;
+  }else{
+    rewind={amount:0,duration:.36+1.08*clamp(time/TICKS),next};
+  }
+  sync();
+}
+function openMenu(){
+  if(film)return;
+  previous=null;
+  menu.hidden=false;
+  document.body.classList.add('choosing');
+  chooser.setAttribute('aria-expanded','true');
+  menu.children[metric].focus({preventScroll:true});
+}
+function closeMenu(focus=true){
+  menu.hidden=true;
+  document.body.classList.remove('choosing');
+  chooser.setAttribute('aria-expanded','false');
+  if(focus)chooser.focus({preventScroll:true});
+  previous=null;schedule();
+}
+function choose(i){
+  if(!menu.hidden)closeMenu();
+  if(i!==metric||rewind)windBack(i,true);
+}
+labels.forEach((name,i)=>{
+  const item=document.createElement('button');
+  item.textContent=name;item.tabIndex=-1;
+  item.setAttribute('role','menuitemradio');
+  item.addEventListener('click',()=>choose(i));
+  menu.append(item);
+});
+// Pointer clicks should leave Space available to pause. Retain native focus for keyboard users.
+document.addEventListener('click',event=>{
+  if(event.detail&&menu.hidden&&document.activeElement instanceof HTMLButtonElement){
+    document.activeElement.blur();
+  }
+});
+chooser.addEventListener('click',openMenu);
+$('output').addEventListener('click',openMenu);
+play.addEventListener('click',toggle);
+$('#rewind').addEventListener('click',()=>windBack());
+function fullscreen(){
+  const root=document.documentElement;
+  const exit=document.exitFullscreen||document.webkitExitFullscreen;
+  const enter=root.requestFullscreen||root.webkitRequestFullscreen;
+  if(document.fullscreenElement||document.webkitFullscreenElement){
+    exit?.call(document)?.catch(()=>{});
+  }else{
+    enter?.call(root)?.catch(()=>{});
+  }
+}
+full.hidden=!(document.fullscreenEnabled||document.webkitFullscreenEnabled);
+full.addEventListener('click',fullscreen);
+function screenIcon(){
+  const on=document.fullscreenElement||document.webkitFullscreenElement;
+  full.setAttribute('aria-label',on?'Exit full screen':'Full screen');
+  $('#fullIcon').setAttribute('d',on?'M4 8h4V4m8 0v4h4M4 16h4v4m8 0v-4h4':
+    'M8.5 4H4v4.5m11.5-4.5H20v4.5M4 15.5V20h4.5m7 0H20v-4.5');
+}
+document.addEventListener('fullscreenchange',screenIcon);
+document.addEventListener('webkitfullscreenchange',screenIcon);
+function rebuild(){
+  drag=null;
+  document.body.classList.remove('dragging');
+  resize();sync();
+}
+function newField(i=scene){
+  scene=i;time=0;rewind=null;
+  rebuild();
+}
+window.addEventListener('keydown',event=>{
+  if(event.ctrlKey||event.metaKey||event.altKey)return;
+  const key=event.key.toLowerCase();
+  if(!menu.hidden){
+    const i=[...menu.children].indexOf(document.activeElement);
+    if(key==='escape'||key==='tab')closeMenu();
+    else if(key==='home')menu.firstElementChild.focus();
+    else if(key==='end')menu.lastElementChild.focus();
+    else if(key.startsWith('arrow')){
+      const dir=key==='arrowup'||key==='arrowleft'?-1:1;
+      menu.children[(i+dir+labels.length)%labels.length].focus();
+    }else return;
+    event.preventDefault();return;
+  }
+  if(event.repeat||drag)return;
+  if(key===' '){
+    if(event.target instanceof HTMLButtonElement&&event.target.matches(':focus-visible'))return;
+    toggle();
+  }else if(key==='r')windBack();
+  else if(key==='f')fullscreen();
+  else if(key==='arrowleft'||key==='arrowright'){
+    choose((metric+labels.length+(key==='arrowleft'?-1:1))%labels.length);
+  }else if(key==='arrowdown'||key==='arrowup'||key==='m')openMenu();
+  else if(key==='1'||key==='2'||key==='3')newField(Number(key)-1);
+  else if(key==='n'){seed=(seed+0x9e3779b9)>>>0;newField()}
+  else if(key==='h'){
+    film=!film;screenMode();
+  }else return;
+  event.preventDefault();
+});
+
+// The artwork itself is the scrub surface. A drag can stop anywhere between beats.
+paper.addEventListener('pointerdown',e=>{
+  if(!menu.hidden){closeMenu(false);return}
+  if(!e.isPrimary||e.button!==0||rewind)return;
+  paper.setPointerCapture(e.pointerId);
+  drag={id:e.pointerId,x:e.clientX,start:time,active:false};
+  previous=null;
+});
+paper.addEventListener('pointermove',e=>{
+  if(!drag||e.pointerId!==drag.id)return;
+  const delta=e.clientX-drag.x;
+  if(!drag.active&&Math.abs(delta)<5)return;
+  drag.active=true;
+  document.body.classList.add('dragging');
+  const end=drag.start>TURN?LOOP:TURN;
+  time=Math.max(0,Math.min(end,drag.start+delta*TURN/(.64*innerWidth)));
+  render();
+});
+function release(e){
+  if(!drag||drag.id!==e.pointerId)return;
+  const click=!drag.active&&e.type==='pointerup';
+  drag=null;document.body.classList.remove('dragging');
+  if(click)toggle();
+  else {previous=null;schedule()}
+}
+paper.addEventListener('pointerup',release);
+paper.addEventListener('pointercancel',release);
+paper.addEventListener('lostpointercapture',release);
+document.addEventListener('visibilitychange',()=>{previous=null;schedule()});
+reduce.addEventListener('change',()=>{
+  if(reduce.matches){paused=true;rewind=null;sync()}
+});
+let resizeFrame=0;
+window.addEventListener('resize',()=>{
+  if(!resizeFrame)resizeFrame=requestAnimationFrame(()=>{resizeFrame=0;rebuild()});
+});
+setMetric(0);
+rebuild();
+
+</script>
+</body>
+</html>

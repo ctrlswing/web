@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import { AutopilotArtifact } from "@/components/AutopilotArtifact";
+import { LossFunctionArtifact } from "@/components/LossFunctionArtifact";
 
 // Posts live here (title, ISO yyyy-mm-dd date, ReactNode body).
 // Posts may use Figure, Video, and Audio from "@/components/Media".
@@ -11,6 +12,34 @@ export type Post = {
 };
 
 export const posts: Post[] = [
+  {
+    slug: "loss-function",
+    title: "Loss function",
+    date: "2026-12-12",
+    body: (
+      <>
+        <LossFunctionArtifact />
+        <p>Wait for the number to hit 100%, then drag left or right across the canvas to scrub back to the middle.</p>
+        <p>
+          Everything in the menu sounds like something you’d want more of. Alignment, contrast, symmetry, space. This is a
+          small visual study of what happens when you chase any one of them all the way to the end.
+        </p>
+        <p>
+          Push alignment to 100% and every distinct shape folds into an identical dot on a grid. Push contrast to 100% and
+          the color bleaches out. Symmetry deletes most of the frame to mirror one corner. Space empties it completely.
+        </p>
+        <p>
+          The score keeps going up, even as the thing you were looking at disappears. That’s the joke in the title: in AI,
+          a loss function is the math a system uses to optimize toward a goal. Here, optimizing toward the goal is what
+          causes the loss.
+        </p>
+        <p>
+          Click the score to try another metric, or press <code>1</code>, <code>2</code>, and <code>3</code> to swap the
+          artwork.
+        </p>
+      </>
+    ),
+  },
   {
     slug: "seventeen-days-on-autopilot",
     title: "Seventeen days on autopilot",
